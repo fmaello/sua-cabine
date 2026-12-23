@@ -118,6 +118,8 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
 .shopCard p{font-size:.88rem;color:#56616d}
 .shopTag{display:inline-block;border-radius:99px;padding:4px 9px;background:#edf1f4;color:#45505b;font-size:.72rem;font-weight:700}
 .sectionIntro{margin-bottom:22px}
+.authDivider{display:flex;align-items:center;gap:12px;margin:16px 0;color:#56616d;font-size:.85rem}.authDivider::before,.authDivider::after{content:"";flex:1;height:1px;background:#1c212722}
+#googleBtn{width:100%;color:#1c2127;background:#fff;border:1px solid #1c212740}
 #authStatus{font-size:.9rem;color:#56616d;min-height:1.4em}
 #savePhoto{display:none}
 @media(max-width:600px){.rowFields{grid-template-columns:1fr}.authShell{margin:18px auto;padding:22px}.accountForm .rowFields{grid-template-columns:1fr}.accountPanel{padding:18px}#savedGallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -152,6 +154,10 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
       <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
       <button class="primary" type="submit">Enviar link de recuperação</button>
     </form>
+    <div id="googleBox">
+      <p class="authDivider">ou</p>
+      <button type="button" id="googleBtn">Entrar com o Google</button>
+    </div>
     <div class="authLinks">
       <button type="button" id="showSignin">Already have an account? Sign in</button>
       <button type="button" id="showSignup" hidden>Voltar ao cadastro</button>
@@ -614,6 +620,9 @@ const SUPABASE_ANON_KEY = 'sb_publishable__hxndq0H5ic7iv31p6sR2A_uf11f3m0';
 const BUCKET = 'saved-photos';
 const configured = SUPABASE_URL.includes('.supabase.co') && !SUPABASE_URL.includes('SEU-PROJETO') &&
   SUPABASE_ANON_KEY.length > 30 && !SUPABASE_ANON_KEY.includes('SUA_CHAVE');
+// Lido antes de o Supabase limpar a URL: erro devolvido pelo login com Google
+const oauthError = new URLSearchParams(location.search).get('error_description') ||
+  new URLSearchParams(location.hash.slice(1)).get('error_description');
 const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 }) : null;
@@ -639,6 +648,7 @@ function setAuthMode(mode) {
   $('signupForm').hidden = mode !== 'signup';
   $('signinForm').hidden = mode !== 'signin';
   $('resetForm').hidden = mode !== 'reset';
+  $('googleBox').hidden = mode === 'reset';
   $('authTitle').textContent = mode === 'signup' ? 'Crie sua conta.' : mode === 'signin' ? 'Bem-vindo de volta.' : 'Recupere sua senha.';
   $('authSubtitle').textContent = mode === 'signup' ? 'Guarde suas cartelas favoritas e tenha sua cabine sempre com você.' : mode === 'signin' ? 'Entre para acessar suas fotos e temas.' : 'Enviaremos um link para redefinir sua senha.';
   $('showSignin').hidden = mode !== 'signup';
@@ -698,6 +708,16 @@ async function requireClient() {
   return true;
 }
 
+$('googleBtn').onclick = async () => {
+  if (!await requireClient()) return;
+  if (location.protocol === 'file:') return authMessage('O login com Google só funciona com o site publicado ou em um servidor local.', true);
+  $('googleBtn').disabled = true; authMessage('Abrindo o Google...');
+  const { error } = await supabase.auth.signInWithOAuth({ provider: 'google',
+    options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+  if (error) { $('googleBtn').disabled = false; authMessage(friendly(error), true); }
+};
+// Se a pessoa voltar da página do Google, o botão é liberado
+addEventListener('pageshow', () => { $('googleBtn').disabled = false; if (!currentUser) authMessage(''); });
 $('showSignin').onclick = () => setAuthMode('signin');
 $('showSignup').onclick = () => setAuthMode('signup');
 $('showReset').onclick = () => setAuthMode('reset');
@@ -855,7 +875,10 @@ async function initialize() {
   if (session?.user) {
     await enterApp(session.user);
     if (recoveryLink) { screen('account'); alert('Defina sua nova senha no campo “Alterar senha”.'); }
-  } else { screen('auth'); setAuthMode('signup'); }
+  } else {
+    screen('auth'); setAuthMode('signup');
+    if (oauthError) authMessage('Não foi possível entrar com o Google: ' + oauthError, true);
+  }
   supabase.auth.onAuthStateChange(async (_event, session) => {
     if (session?.user && !currentUser) await enterApp(session.user);
     if (!session?.user && currentUser) { currentUser = null; profile = null; screen('auth'); }
