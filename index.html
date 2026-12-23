@@ -157,7 +157,9 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
       </div>
       <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
       <label>Senha<input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
-      <label class="accept"><input type="checkbox" id="acceptSignup" required><span>Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span></label><p class="small">Menor de 18 anos? Leia a <a href="#privacidade">parte sobre menores</a> com seu pai, mãe ou responsável.</p>
+      <label>Data de nascimento<input type="date" id="birthSignup" required></label>
+      <label class="accept" id="guardianBoxSignup" hidden><input type="checkbox" id="guardianSignup"><span>Sou menor de 18 anos e meu pai, mãe ou responsável está comigo e autoriza o cadastro.</span></label>
+      <label class="accept"><input type="checkbox" id="acceptSignup" required><span>Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span></label><p class="small">Pais e responsáveis: leiam a <a href="#privacidade">parte sobre menores</a>.</p>
       <button class="primary" type="submit">Create Account</button>
     </form>
     <form id="signinForm" class="authForm" hidden>
@@ -254,12 +256,14 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
   </div>
 </section>
 
-<section data-screen="consent" hidden><form id="consentForm" class="doc"><h2>Antes de continuar</h2><p>Para usar a sua conta, confirme que leu os documentos.</p><label class="accept"><input type="checkbox" id="acceptConsent" required><span>Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span></label><button type="submit" class="primary">Continuar</button> <button type="button" id="consentOut">Sair</button><p id="consentStatus" role="alert"></p></form></section>
+<section data-screen="consent" hidden><form id="consentForm" class="doc"><h2>Antes de continuar</h2><p>Para usar a sua conta, confirme que leu os documentos.</p><label>Data de nascimento<input type="date" id="birthConsent" required></label>
+      <label class="accept" id="guardianBoxConsent" hidden><input type="checkbox" id="guardianConsent"><span>Sou menor de 18 anos e meu pai, mãe ou responsável está comigo e autoriza o cadastro.</span></label>
+      <label class="accept"><input type="checkbox" id="acceptConsent" required><span>Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span></label><button type="submit" class="primary">Continuar</button> <button type="button" id="consentOut">Sair</button><p id="consentStatus" role="alert"></p></form></section>
 <section data-screen="legal" hidden><article class="doc"><button type="button" id="legalBack">← Voltar</button><div id="legalBody"></div></article></section>
 </main>
 <footer id="siteFooter"><a href="#privacidade">Política de Privacidade</a><a href="#termos">Termos de Uso</a><a href="#cookies">Política de Cookies</a><a href="#assinaturas">Assinaturas e Recursos Premium</a></footer>
 <dialog id="viewer" aria-label="Visualizar cartela"><div class="viewerBar"><button type="button" data-zoom="-1" aria-label="Diminuir zoom">−</button><output id="zoomValue">100%</output><button type="button" data-zoom="1" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="0">Ajustar</button><a id="viewerDownload">Baixar</a><button type="button" id="viewerClose">Fechar</button></div><div id="viewerStage"><img id="viewerImg" alt="" draggable="false"></div></dialog>
-<div id="navShade"></div><aside id="sideNav" aria-label="Menu principal"><p class="sign">SUA CABINE</p><button id="closeMenu" type="button" aria-label="Fechar menu">Fechar ×</button><nav><button type="button" data-nav="photos">MINHAS FOTOS</button><button type="button" data-nav="home">FOTOGRAFAR</button><button type="button" data-nav="store">LOJA DE TEMAS</button><button type="button" data-nav="account">MINHA CONTA</button></nav></aside>
+<div id="navShade"></div><aside id="sideNav" aria-label="Menu principal"><p class="sign">SUA CABINE</p><button id="closeMenu" type="button" aria-label="Fechar menu">Fechar ×</button><nav><button type="button" data-nav="home">FOTOGRAFAR</button><button type="button" data-nav="photos">MINHAS FOTOS</button><button type="button" data-nav="store">LOJA DE TEMAS</button><button type="button" data-nav="account">MINHA CONTA</button></nav></aside>
 <script>
 window.Outframe = { themes: {}, registerTheme(t) { this.themes[t.id] = t; } };
 </script>
@@ -652,8 +656,13 @@ let profile = null;
 let activeView = 'auth';
 
 let pendingConsent = false, wanted = 'home';
-const LEGAL = { version: '2026-12-23-rascunho', responsible: '', contact: '' };
+const LEGAL = { version: '2026-12-23-rascunho-2', responsible: 'Fabio Maello Rodrigues Peres', contact: 'maellodesign@gmail.com' };
 // Usa a tabela legal_acceptances; enquanto ela não existir, usa os dados da conta
+function ageFrom(date) {
+  const birth = new Date(date + 'T00:00:00'), now = new Date();
+  const before = now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate());
+  return now.getFullYear() - birth.getFullYear() - before;
+}
 async function hasAccepted(user) {
   const { data, error } = await supabase.from('legal_acceptances').select('id').eq('user_id', user.id).eq('document_version', LEGAL.version).limit(1);
   return !error && data?.length ? true : !!error && user.user_metadata?.legal_version === LEGAL.version;
@@ -709,7 +718,9 @@ async function loadProfile() {
 }
 async function enterApp(user) {
   currentUser = user;
-  pendingConsent = !(await hasAccepted(user).catch(() => false));
+  const info = user.user_metadata || {};
+  const hasAge = info.birth_date && (ageFrom(info.birth_date) >= 18 || info.guardian_declared);
+  pendingConsent = !(await hasAccepted(user).catch(() => false)) || !hasAge;
   $('accountMenu').style.display = 'block';
   try {
     await loadProfile();
@@ -759,7 +770,7 @@ $('signupForm').onsubmit = async e => {
   if (!first_name || !last_name || !email || password.length < 8) return authMessage('Preencha todos os campos e use uma senha com pelo menos 8 caracteres.', true);
   busy(form, true);
   try {
-    const { data: result, error } = await supabase.auth.signUp({ email, password, options: { data: { legal_version: LEGAL.version, first_name, last_name } } });
+    const { data: result, error } = await supabase.auth.signUp({ email, password, options: { data: { birth_date: $('birthSignup').value, guardian_declared: $('guardianSignup').checked, legal_version: LEGAL.version, first_name, last_name } } });
     if (error) throw error;
     if (result.session) await enterApp(result.user);
     else { authMessage('Cadastro iniciado! Verifique seu e-mail para confirmar a conta e depois entre.'); setAuthMode('signin'); authMessage('Cadastro criado. Verifique seu e-mail para confirmar a conta antes de entrar.'); }
@@ -930,14 +941,16 @@ const s = (title, ...items) => `<h2>${title}</h2>` + (items.length > 1 ? `<ul>${
 const DOCS = {
   privacidade: ['Política de Privacidade',
     s('Quem é responsável', `A Sua Cabine é operada por ${who}. Contato: ${contact}.`),
-    s('Dados que tratamos', 'Nome, sobrenome, e-mail e data de cadastro.', 'Na entrada por e-mail, a senha é tratada pelo serviço de autenticação do Supabase; a Sua Cabine não a grava em tabelas próprias.', 'Na entrada com Google, recebemos os dados básicos da conta, como nome, e-mail e, quando fornecida, a imagem de perfil.', 'As cartelas que você escolher salvar.', 'Registro da versão dos documentos aceita e quando.', 'Dados técnicos, como endereço IP, podem ser registrados pelos fornecedores de infraestrutura.'),
+    s('Dados que tratamos', 'Nome, sobrenome, e-mail, data de nascimento e data de cadastro.', 'Na entrada por e-mail, a senha é tratada pelo serviço de autenticação do Supabase; a Sua Cabine não a grava em tabelas próprias.', 'Na entrada com Google, recebemos os dados básicos da conta, como nome, e-mail e, quando fornecida, a imagem de perfil.', 'As cartelas que você escolher salvar.', 'Registro da versão dos documentos aceita e quando.', 'Dados técnicos, como endereço IP, podem ser registrados pelos fornecedores de infraestrutura.'),
     s('Fotografias', 'A câmera e a edição funcionam no seu aparelho. Uma cartela só é enviada quando você escolhe salvá-la na conta. Ela fica em um armazenamento privado, acessível pela sua conta; quem administra a infraestrutura tem acesso técnico. Não publicamos suas fotos nem as usamos em publicidade ou para treinar inteligência artificial.'),
     s('Para que usamos e com que base', 'Criar e proteger a conta e guardar as cartelas que você pede: execução do serviço (art. 7º, V, da LGPD).', 'Cumprir obrigações legais, quando houver.', `Outras bases e finalidades: ${todo('revisão jurídica')}.`),
     s('Proteção', 'Conexão criptografada (HTTPS), armazenamento privado e regras que limitam cada usuário aos próprios dados. Nenhum sistema é totalmente livre de riscos.'),
     s('Fornecedores', 'Supabase: autenticação, banco de dados e fotos, com o projeto na região de São Paulo.', 'Google: login com Google e fontes do site.', 'GitHub Pages: hospedagem do site.', 'jsDelivr: entrega de uma biblioteca do site.', 'Alguns deles podem tratar dados fora do Brasil.'),
     s('Retenção e exclusão', 'Você pode excluir cada cartela salva em Minhas Fotos.', `Para excluir a conta inteira, peça pelo contato: ${contact}.`, `Prazos de retenção, de cópias de segurança e de resposta: ${todo('prazos')}.`),
     s('Seus direitos (LGPD)', `Você pode pedir confirmação e acesso, correção, anonimização, bloqueio ou eliminação, portabilidade, informações sobre compartilhamento e revogação de consentimento, pelo contato: ${contact}. Nome e sobrenome podem ser corrigidos em Minha Conta. Também é possível reclamar à ANPD.`),
-    s('Crianças e adolescentes', 'A plataforma pode ser usada por menores, e o melhor interesse deles vem primeiro (art. 14 da LGPD e ECA Digital, Lei 15.211/2025).', 'Para crianças (menores de 12 anos), o tratamento que depende de consentimento exige autorização específica e destacada de um dos pais ou responsável.', 'Pais e responsáveis: acompanhem o uso, só fotografem ou salvem imagens de menores com autorização e peçam informações, correção ou exclusão pelo contato acima.', `Como confirmamos a idade e a autorização do responsável: ${todo('procedimento ainda não implementado')}.`)],
+    s('Crianças e adolescentes', 'A plataforma pode ser usada por menores, e o melhor interesse deles vem primeiro (art. 14 da LGPD e ECA Digital, Lei 15.211/2025).', 'Para crianças (menores de 12 anos), o tratamento que depende de consentimento exige autorização específica e destacada de um dos pais ou responsável.', 'Pais e responsáveis: acompanhem o uso, só fotografem ou salvem imagens de menores com autorização e peçam informações, correção ou exclusão pelo contato acima.', 'Para saber a idade, pedimos a data de nascimento na criação da conta (ou no primeiro acesso, para quem entra com Google ou já tinha conta). Ela serve para identificar menores e aplicar os cuidados desta seção, não para publicidade.',
+      'Menores de 18 anos precisam declarar que o pai, a mãe ou o responsável está presente e autoriza o cadastro.',
+      'A data e a autorização são declaradas por quem se cadastra; não conferimos documentos. Se soubermos de um cadastro de menor sem autorização, a conta e as fotos podem ser excluídas. O responsável pode pedir isso pelo contato acima.')],
   termos: ['Termos de Uso',
     s('Sobre o serviço', `A Sua Cabine, operada por ${who}, é uma cabine de fotos digital no navegador.`),
     s('Conta', 'Informe dados verdadeiros e proteja sua senha.', 'Menores de 18 anos devem usar com o conhecimento e a participação do responsável.'),
@@ -972,13 +985,21 @@ $('consentOut').onclick = () => supabase.auth.signOut();
 $('consentForm').onsubmit = async e => {
   e.preventDefault();
   if (!$('acceptConsent').checked) return;
-  const now = new Date().toISOString();
-  let { error } = await supabase.from('legal_acceptances').insert({ user_id: currentUser.id, document_version: LEGAL.version });
-  if (error && error.code !== '23505') ({ error } = await supabase.auth.updateUser({ data: { legal_version: LEGAL.version, legal_accepted_at: now } }));
-  else error = null;
-  if (error) { $('consentStatus').textContent = 'Não foi possível registrar o aceite. Tente novamente.'; return; }
+  const { error } = await supabase.from('legal_acceptances').insert({ user_id: currentUser.id, document_version: LEGAL.version });
+  const saved = await supabase.auth.updateUser({ data: { birth_date: $('birthConsent').value, guardian_declared: $('guardianConsent').checked,
+    legal_version: LEGAL.version, legal_accepted_at: new Date().toISOString() } });
+  if (saved.error || (error && !['23505', 'PGRST205', '42P01'].includes(error.code))) { $('consentStatus').textContent = 'Não foi possível registrar. Tente novamente.'; return; }
   pendingConsent = false; screen(wanted);
 };
+['Signup', 'Consent'].forEach(name => {
+  const input = $('birth' + name), today = new Date().toLocaleDateString('sv-SE');
+  input.max = today; input.min = (new Date().getFullYear() - 120) + '-01-01';
+  input.oninput = () => {
+    const minor = !!input.value && ageFrom(input.value) < 18;
+    $('guardianBox' + name).hidden = !minor; $('guardian' + name).required = minor;
+    if (!minor) $('guardian' + name).checked = false;
+  };
+});
 const firstHash = location.hash;
 await initialize();
 if (DOCS[firstHash.slice(1)]) { history.replaceState(null, '', firstHash); route(); }
