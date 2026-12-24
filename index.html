@@ -140,7 +140,14 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
 #viewerStage{flex:1;min-height:0;overflow:auto;display:flex;cursor:grab;user-select:none}#viewerImg{margin:auto;flex:none}
 #stickerList{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#stickerList button{padding:4px;border-radius:10px}#stickerList img{display:block;width:100%;aspect-ratio:1;object-fit:contain}#stickerTools label{display:block}.danger{color:#b01e30;border-color:#b01e30}
 #planDialog{width:min(420px,92vw);border:0;border-radius:18px;padding:22px;color:#1c2127}#planDialog::backdrop{background:#000a}#planDialog input{display:block;width:100%;padding:10px;margin-top:4px;font:inherit}
-body:not(.premium) [data-lock]{position:relative}body:not(.premium) [data-lock]::after{content:"🔒";position:absolute;top:4px;right:4px;font-size:.8rem}
+.lockFrame{display:block;position:relative;border-radius:8px;overflow:hidden}#stickerList .lockFrame img,#templates .lockFrame img{margin:0}
+body:not(.premium) [data-lock] img{filter:grayscale(.95) brightness(.8);border-radius:8px}
+body:not(.premium) [data-lock] .lockFrame::after,body:not(.premium) .shopPreview[data-lock]::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;translate:-50% -50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-opacity='.92' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8 10.5V8a4 4 0 0 1 8 0v2.5'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 3px #000a);pointer-events:none}
+.shopPreview[data-lock]{position:relative;cursor:pointer}
+#planBadge{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.88rem}#planBadge::before{content:"";width:8px;height:8px;border-radius:50%;background:#2f7d55}
+.adminRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #1c212714;padding:10px 0;font-size:.9rem}
+#adminScreen input,#adminScreen select{display:block;width:100%;padding:10px;font:inherit;margin:4px 0 10px;color:#1c2127;background:#fff;border:1px solid #1c212730;border-radius:10px}
+[data-screen] > button[data-plan], [data-screen] button.primary[data-plan]{margin-bottom:16px}
 </style>
 </head>
 <body data-step="home">
@@ -268,10 +275,15 @@ body:not(.premium) [data-lock]{position:relative}body:not(.premium) [data-lock]:
       <label class="accept" id="guardianBoxConsent" hidden><input type="checkbox" id="guardianConsent"><span>Sou menor de 18 anos e meu pai, mãe ou responsável está comigo e autoriza o cadastro.</span></label>
       <label class="accept"><input type="checkbox" id="acceptConsent" required><span>Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span></label><button type="submit" class="primary">Continuar</button> <button type="button" id="consentOut">Sair</button><p id="consentStatus" role="alert"></p></form></section>
 <section data-screen="legal" hidden><article class="doc"><button type="button" id="legalBack">← Voltar</button><div id="legalBody"></div></article></section>
+<section data-screen="admin" id="adminScreen" hidden><div class="doc"><h2>Cortesias Premium</h2>
+<form id="grantForm"><label>E-mail da conta<input id="grantEmail" type="email" list="grantUsers" autocomplete="off" required></label><datalist id="grantUsers"></datalist>
+<label>Duração<select id="grantDays"><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="">Vitalício</option></select></label>
+<label>Observação<input id="grantReason" maxlength="200"></label><button type="submit" class="primary">Conceder cortesia</button></form><p id="adminStatus" role="status"></p>
+<h2>Histórico</h2><label>Filtrar por e-mail<input id="grantFilter" type="search"></label><div id="grantList"></div></div></section>
 </main>
 <footer id="siteFooter"><a href="#privacidade">Política de Privacidade</a><a href="#termos">Termos de Uso</a><a href="#cookies">Política de Cookies</a><a href="#assinaturas">Assinaturas e Recursos Premium</a></footer>
-<dialog id="planDialog" aria-label="Assinatura Premium"><h2>Sua Cabine Premium</h2><p>Libera os temas de Natal e Ano Novo e todos os adesivos.</p><p id="planPrice"></p>
-<form id="planForm"><label>CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" required></label><p class="small">Enviado ao Asaas para emitir a cobrança; não fica salvo na Sua Cabine. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p><button type="submit" class="primary" id="planSubmit">Assinar</button></form>
+<dialog id="planDialog" aria-label="Assinatura Premium"><h2>Sua Cabine Premium</h2><p>Libera os temas de Natal e Ano Novo e todos os adesivos.</p><p id="planPrice">R$ 5,99 por mês</p><p id="planBadge" hidden></p><p id="planNote" class="small"></p>
+<form id="planForm"><label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" required></label><p class="small">Enviado ao Asaas para emitir a cobrança; não fica salvo na Sua Cabine. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p><button type="submit" class="primary" id="planSubmit">Assinar</button></form>
 <p id="planStatus" role="status"></p><div class="bar"><button type="button" id="planRefresh">Já paguei</button><button type="button" id="planCancel" hidden>Cancelar assinatura</button><button type="button" id="planClose">Fechar</button></div></dialog>
 <dialog id="viewer" aria-label="Visualizar cartela"><div class="viewerBar"><button type="button" data-zoom="-1" aria-label="Diminuir zoom">−</button><output id="zoomValue">100%</output><button type="button" data-zoom="1" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="0">Ajustar</button><a id="viewerDownload">Baixar</a><button type="button" id="viewerClose">Fechar</button></div><div id="viewerStage"><img id="viewerImg" alt="" draggable="false"></div></dialog>
 <div id="navShade"></div><aside id="sideNav" aria-label="Menu principal"><p class="sign">SUA CABINE</p><button id="closeMenu" type="button" aria-label="Fechar menu">Fechar ×</button><nav><button type="button" data-nav="home">FOTOGRAFAR</button><button type="button" data-nav="photos">MINHAS FOTOS</button><button type="button" data-nav="store">LOJA DE TEMAS</button><button type="button" data-nav="account">MINHA CONTA</button></nav></aside>
@@ -279,7 +291,7 @@ body:not(.premium) [data-lock]{position:relative}body:not(.premium) [data-lock]:
 window.Outframe = { themes: {}, registerTheme(t) { this.themes[t.id] = t; } };
 </script>
 <script>
-const STICKERS=[["Sinos", "assets/adesivos/natal/sinos.png", "natal", "assets/mini/sinos.png"], ["Guirlanda", "assets/adesivos/natal/guirlanda.png", "natal", "assets/mini/guirlanda.png"], ["Boneco de neve", "assets/adesivos/natal/boneco-de-neve.png", "natal", "assets/mini/boneco-de-neve.png"], ["Rena", "assets/adesivos/natal/rena.png", "natal", "assets/mini/rena.png"], ["Biscoito", "assets/adesivos/natal/biscoito.png", "natal", "assets/mini/biscoito.png"], ["Presente", "assets/adesivos/natal/presente.png", "natal", "assets/mini/presente.png"], ["Árvore", "assets/adesivos/natal/arvore.png", "natal", "assets/mini/arvore.png"], ["Noel", "assets/adesivos/natal/noel.png", "natal", "assets/mini/noel.png"], ["Lança-confete", "assets/adesivos/ano-novo/lanca-confete.png", "ano-novo", "assets/mini/lanca-confete.png"], ["Relógio", "assets/adesivos/ano-novo/relogio.png", "ano-novo", "assets/mini/relogio.png"], ["Fogos", "assets/adesivos/ano-novo/fogos.png", "ano-novo", "assets/mini/fogos.png"], ["Taças", "assets/adesivos/ano-novo/tacas.png", "ano-novo", "assets/mini/tacas.png"]];
+const STICKERS=[["Sinos", "assets/adesivos/natal/sinos.png", "natal", "assets/mini/sinos.png"], ["Guirlanda", "assets/adesivos/natal/guirlanda.png", "natal", "assets/mini/guirlanda.png"], ["Boneco de neve", "assets/adesivos/natal/boneco-de-neve.png", "natal", "assets/mini/boneco-de-neve.png"], ["Rena", "assets/adesivos/natal/rena.png", "natal", "assets/mini/rena.png"], ["Biscoito", "assets/adesivos/natal/biscoito.png", "natal", "assets/mini/biscoito.png"], ["Presente", "assets/adesivos/natal/presente.png", "natal", "assets/mini/presente.png"], ["Árvore", "assets/adesivos/natal/arvore.png", "natal", "assets/mini/arvore.png"], ["Noel", "assets/adesivos/natal/noel.png", "natal", "assets/mini/noel.png"], ["Lança-confete", "assets/adesivos/ano-novo/lanca-confete.png", "ano-novo", "assets/mini/lanca-confete.png"], ["Relógio", "assets/adesivos/ano-novo/relogio.png", "ano-novo", "assets/mini/relogio.png"], ["Fogos", "assets/adesivos/ano-novo/fogos.png", "ano-novo", "assets/mini/fogos.png"], ["Taças", "assets/adesivos/ano-novo/tacas.png", "ano-novo", "assets/mini/tacas.png"], ["2027", "assets/adesivos/ano-novo/2027.png", "ano-novo", "assets/mini/2027.png"], ["Lua", "assets/adesivos/ano-novo/lua.png", "ano-novo", "assets/mini/lua.png"], ["Varinha", "assets/adesivos/ano-novo/varinha.png", "ano-novo", "assets/mini/varinha.png"], ["Balões", "assets/adesivos/ano-novo/baloes.png", "ano-novo", "assets/mini/baloes.png"]];
 const ART={'linho':'assets/temas/linho.jpg','ondas':'assets/temas/ondas.jpg','tintim':'assets/temas/tintim.jpg','constelacao':'assets/temas/constelacao.jpg','relogios':'assets/temas/relogios.jpg','meianoite':'assets/temas/meianoite.jpg','pinhas':'assets/temas/pinhas.jpg','lacos':'assets/temas/lacos.jpg','doces':'assets/temas/doces.jpg','azevinho':'assets/temas/azevinho.jpg',};
 const THUMB={"linho": "assets/temas/linho-mini.jpg", "ondas": "assets/temas/ondas-mini.jpg", "tintim": "assets/temas/tintim-mini.jpg", "constelacao": "assets/temas/constelacao-mini.jpg", "relogios": "assets/temas/relogios-mini.jpg", "meianoite": "assets/temas/meianoite-mini.jpg", "pinhas": "assets/temas/pinhas-mini.jpg", "lacos": "assets/temas/lacos-mini.jpg", "doces": "assets/temas/doces-mini.jpg", "azevinho": "assets/temas/azevinho-mini.jpg"};
 // Coordenadas em pixels da arte original. Proporção das fotos segue o guia (406x277).
@@ -775,6 +787,7 @@ async function enterApp(user) {
   const info = user.user_metadata || {};
   const hasAge = info.birth_date && (ageFrom(info.birth_date) >= 18 || info.guardian_declared);
   await Premium.refresh().catch(() => {});
+  Promise.resolve().then(setupAdmin).catch(() => {});
   pendingConsent = !(await hasAccepted(user).catch(() => false)) || !hasAge;
   $('accountMenu').style.display = 'block';
   try {
@@ -869,7 +882,7 @@ $('signOut').onclick = async () => {
   const { error } = await supabase.auth.signOut();
   if (error) { alert(friendly(error)); return; }
   if (Premium.active()) location.reload();
-    currentUser = null; profile = null; pendingConsent = false; closeMenu(); screen('auth'); setAuthMode('signin');
+    document.querySelector('[data-admin]')?.remove(); currentUser = null; profile = null; pendingConsent = false; closeMenu(); screen('auth'); setAuthMode('signin');
 };
 $('profileForm').onsubmit = async e => {
   e.preventDefault(); const form = e.currentTarget;
@@ -943,7 +956,9 @@ function renderShop() {
     themes.forEach(t => {
       const card = el('article', 'shopCard'), preview = el('div', 'shopPreview'), img = el('img');
       img.src = THUMB[t.id]; img.alt = `Prévia do tema ${t.name}`; img.loading = 'lazy';
-      preview.append(img); card.append(preview, el('h3', '', t.name)); list.append(card);
+      preview.append(img);
+      if (t.premium) { preview.dataset.lock = ''; card.onclick = () => { if (!window.Premium.active()) window.Premium.open(); }; }
+      card.append(preview, el('h3', '', t.name)); list.append(card);
     });
     folder.append(summary, list); grid.append(folder);
   });
@@ -969,7 +984,7 @@ async function initialize() {
   supabase.auth.onAuthStateChange(async (_event, session) => {
     if (session?.user && !currentUser) await enterApp(session.user);
     if (!session?.user && currentUser) { if (Premium.active()) location.reload();
-    currentUser = null; profile = null; screen('auth'); }
+    document.querySelector('[data-admin]')?.remove(); currentUser = null; profile = null; screen('auth'); }
   });
 }
 
@@ -1073,11 +1088,20 @@ $('deleteForm').onsubmit = async e => {
 const fileCache = {};
 const Premium = window.Premium = {
   until: null, status: null,
-  active() { return !!this.until && new Date(this.until) > new Date(); },
+  grant: null,
+  // Sempre a partir do que o Supabase respondeu; estorno bloqueia mesmo com data futura
+  paid() { return this.status !== 'refunded' && !!this.until && new Date(this.until) > new Date(); },
+  gift() { return !!this.grant?.active && (!this.grant.expires_at || new Date(this.grant.expires_at) > new Date()); },
+  active() { return this.paid() || this.gift(); },
+  paint() { document.body.classList.toggle('premium', this.active()); },
   async refresh() {
-    const { data } = await supabase.from('subscriptions').select('status,paid_until').maybeSingle();
-    this.until = data?.paid_until || null; this.status = data?.status || null;
-    document.body.classList.toggle('premium', this.active());
+    const [sub, gift] = await Promise.all([
+      supabase.from('subscriptions').select('status,paid_until').maybeSingle(),
+      Promise.resolve(supabase.rpc('my_premium_grant')).catch(() => ({})) // ainda sem a função: sem cortesia
+    ]);
+    this.until = sub.data?.paid_until || null; this.status = sub.data?.status || null;
+    this.grant = gift.data || null;
+    this.paint();
   },
   // Baixa do armazenamento privado; o banco só libera para assinantes
   async file(path) {
@@ -1095,18 +1119,40 @@ const Premium = window.Premium = {
     return data;
   },
   async open() {
-    $('planDialog').showModal(); $('planStatus').textContent = 'Carregando...';
+    if (!$('planDialog').open) $('planDialog').showModal();
+    $('planStatus').textContent = 'Carregando...'; $('planForm').hidden = true; $('planCancel').hidden = true;
     try {
       await this.refresh();
+      const day = d => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+      const active = this.active(), paid = this.paid(), status = this.status;
+      const waiting = !active && (status === 'pending' || status === 'overdue');
+      let badge = '', note = '';
+      if (paid) {
+        badge = 'Premium ativo até ' + day(this.until);
+        if (status === 'canceled') note = 'Sua renovação foi cancelada. Você continuará com acesso Premium até ' + day(this.until) + '.';
+      } else if (this.gift()) badge = this.grant.expires_at ? 'Cortesia Premium até ' + day(this.grant.expires_at) : 'Cortesia Premium sem prazo';
+      else if (status === 'pending') note = 'O pagamento ainda está aguardando confirmação.';
+      else if (status === 'overdue') note = 'Há uma cobrança vencida. O Premium volta após a confirmação do pagamento.';
+      else if (status === 'refunded') note = 'O pagamento foi estornado ou contestado. O Premium está bloqueado.';
+      $('planBadge').textContent = badge; $('planBadge').hidden = !badge; $('planNote').textContent = note;
+      $('planCancel').hidden = !status || status === 'canceled';
       const info = await this.call({ action: 'price' });
-      const canceled = this.status === 'canceled';
-      $('planPrice').textContent = info.configured ? info.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' por mês' : 'A assinatura ainda não está disponível.';
-      $('planForm').hidden = !info.configured || (this.active() && !canceled);
-      $('planCancel').hidden = !this.status || canceled;
-      $('planStatus').textContent = this.active() ? 'Premium liberado até ' + new Date(this.until).toLocaleDateString('pt-BR') + '.' : '';
+      if (info.price) $('planPrice').textContent = info.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' por mês';
+      $('planForm').hidden = active || !info.configured;
+      $('planDocBox').hidden = waiting; $('planDoc').required = !waiting;
+      $('planSubmit').textContent = waiting ? 'Ver cobrança' : 'Assinar';
+      $('planStatus').textContent = !active && !info.configured ? 'A assinatura ainda não está disponível.' : '';
     } catch (e) { $('planStatus').textContent = e.message; }
   }
 };
+// Vencimento e revogação valem sem precisar recarregar
+setInterval(() => Premium.paint(), 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && currentUser) Premium.refresh().catch(() => {}); });
+// Moldura para centralizar o cadeado sobre a imagem
+document.querySelectorAll('button[data-lock] > img').forEach(img => {
+  const frame = Object.assign(document.createElement('span'), { className: 'lockFrame' });
+  img.before(frame); frame.append(img);
+});
 document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => Premium.open());
 $('planClose').onclick = () => $('planDialog').close();
 $('planDialog').querySelector('a').onclick = () => $('planDialog').close();
@@ -1125,6 +1171,52 @@ $('planForm').onsubmit = async e => {
 $('planCancel').onclick = async () => {
   if (!confirm('Cancelar a assinatura? O acesso continua até o fim do período pago.')) return;
   try { await Premium.call({ action: 'cancel' }); await Premium.open(); } catch (e) { $('planStatus').textContent = e.message; }
+};
+async function loadGrants() {
+  const { data, error } = await supabase.rpc('admin_list_grants', { p_email: $('grantFilter').value });
+  if (error) { $('adminStatus').textContent = 'Não foi possível carregar as cortesias.'; return; }
+  const day = d => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  $('grantList').replaceChildren(...data.map(g => {
+    const row = Object.assign(document.createElement('div'), { className: 'adminRow' });
+    const live = !g.revoked_at && (!g.expires_at || new Date(g.expires_at) > new Date());
+    const state = g.revoked_at ? `revogada em ${day(g.revoked_at)} por ${g.revoked_by_email || '—'}` : live ? 'ativa' : 'expirada';
+    const text = document.createElement('span');
+    text.textContent = `${g.email} · ${g.duration_days ? g.duration_days + ' dias' : 'vitalício'} · ${day(g.granted_at)} até ${g.expires_at ? day(g.expires_at) : 'revogação'} · ${state} · por ${g.granted_by_email || '—'}${g.reason ? ' · ' + g.reason : ''}`;
+    row.append(text);
+    if (live) {
+      const b = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Revogar' });
+      b.onclick = async () => {
+        if (!confirm('Revogar a cortesia de ' + g.email + '?')) return;
+        const { error } = await supabase.rpc('admin_revoke_grant', { p_id: g.id });
+        $('adminStatus').textContent = error ? 'Não foi possível revogar.' : 'Cortesia revogada.';
+        loadGrants();
+      };
+      row.append(b);
+    }
+    return row;
+  }));
+}
+async function setupAdmin() {
+  document.querySelector('[data-admin]')?.remove();
+  if (!currentUser) return;
+  const { data } = await supabase.rpc('is_admin');
+  if (data !== true) return;
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: 'ADMINISTRAÇÃO' });
+  b.dataset.admin = '';
+  b.onclick = () => { $('sideNav').classList.remove('open'); $('navShade').classList.remove('open'); window.Outframe?.camera?.stop(); screen('admin'); loadGrants(); };
+  document.querySelector('#sideNav nav').append(b);
+}
+$('grantFilter').oninput = loadGrants;
+$('grantEmail').oninput = async e => {
+  if (e.target.value.length < 3) return;
+  const { data } = await supabase.rpc('admin_find_users', { p_email: e.target.value });
+  $('grantUsers').replaceChildren(...(data || []).map(email => new Option(email, email)));
+};
+$('grantForm').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await supabase.rpc('admin_grant_premium', { p_email: $('grantEmail').value, p_days: +$('grantDays').value || null, p_reason: $('grantReason').value });
+  $('adminStatus').textContent = error ? error.message : 'Cortesia concedida.';
+  if (!error) { e.target.reset(); loadGrants(); }
 };
 const firstHash = location.hash;
 await initialize();
