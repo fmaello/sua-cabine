@@ -148,6 +148,12 @@ body:not(.premium) [data-lock] .lockFrame::after,body:not(.premium) .shopPreview
 .adminRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;border-top:1px solid #1c212714;padding:10px 0;font-size:.9rem}
 #adminScreen input,#adminScreen select{display:block;width:100%;padding:10px;font:inherit;margin:4px 0 10px;color:#1c2127;background:#fff;border:1px solid #1c212730;border-radius:10px}
 [data-screen] > button[data-plan], [data-screen] button.primary[data-plan]{margin-bottom:16px}
+.retention{font-size:.86rem;color:#56616d;border-left:3px solid #b01e3055;padding:4px 0 4px 12px;margin:12px 0 18px}
+.expiry{font-size:.85rem;color:#56616d;margin:4px 0}.expiry.soon{color:#a5540a;font-weight:600}
+#retentionDialog{width:min(420px,92vw);border:0;border-radius:18px;padding:24px;color:#1c2127}#retentionDialog::backdrop{background:#000a}
+body:not(.admin) [data-soon]{position:relative}body:not(.admin) [data-soon] img{filter:grayscale(.95) brightness(.75);border-radius:8px}
+body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[data-soon]::after{content:"EM BREVE";position:absolute;left:50%;top:50%;translate:-50% -50%;white-space:nowrap;font:600 .58rem/1 Figtree,system-ui,sans-serif;letter-spacing:.08em;color:#fff;background:#1c2127b0;border-radius:4px;padding:4px 5px;pointer-events:none}
+.shopPreview[data-soon]{position:relative}
 </style>
 </head>
 <body data-step="home">
@@ -241,6 +247,7 @@ body:not(.premium) [data-lock] .lockFrame::after,body:not(.premium) .shopPreview
 <section data-screen="photos" id="photosScreen" hidden class="accountShell">
   <div class="sectionIntro"><p class="sign">SUA COLEÇÃO</p><h1>Minhas Fotos</h1><p>Cartelas que você escolheu guardar na sua conta.</p></div>
   <p id="galleryStatus" class="small" aria-live="polite"></p>
+  <p class="retention"><strong>Atenção: suas fotos não ficam armazenadas para sempre.</strong> Você tem até 7 dias após salvar cada foto para baixá-la e guardá-la no seu dispositivo. Depois desse prazo, ela será excluída automaticamente.</p>
   <div id="savedGallery"></div>
 </section>
 <section data-screen="store" id="storeScreen" hidden class="accountShell">
@@ -285,21 +292,22 @@ body:not(.premium) [data-lock] .lockFrame::after,body:not(.premium) .shopPreview
 <dialog id="planDialog" aria-label="Assinatura Premium"><h2>Sua Cabine Premium</h2><p>Libera os temas de Natal e Ano Novo e todos os adesivos.</p><p id="planPrice">R$ 5,99 por mês</p><p id="planBadge" hidden></p><p id="planNote" class="small"></p>
 <form id="planForm"><label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" required></label><p class="small">Enviado ao Asaas para emitir a cobrança; não fica salvo na Sua Cabine. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p><button type="submit" class="primary" id="planSubmit">Assinar</button></form>
 <p id="planStatus" role="status"></p><div class="bar"><button type="button" id="planRefresh">Já paguei</button><button type="button" id="planCancel" hidden>Cancelar assinatura</button><button type="button" id="planClose">Fechar</button></div></dialog>
+<dialog id="retentionDialog" aria-labelledby="retentionTitle"><h2 id="retentionTitle">Suas fotos têm prazo de armazenamento!</h2><p>Suas fotos ficam disponíveis na SUA CABINE por até 7 dias após serem salvas.</p><p>Para guardar suas lembranças, baixe as imagens e salve-as na galeria do seu celular ou computador.</p><p>Após esse período, elas serão excluídas automaticamente dos nossos servidores.</p><form method="dialog"><button value="ok" class="primary">Entendi</button></form></dialog>
 <dialog id="viewer" aria-label="Visualizar cartela"><div class="viewerBar"><button type="button" data-zoom="-1" aria-label="Diminuir zoom">−</button><output id="zoomValue">100%</output><button type="button" data-zoom="1" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="0">Ajustar</button><a id="viewerDownload">Baixar</a><button type="button" id="viewerClose">Fechar</button></div><div id="viewerStage"><img id="viewerImg" alt="" draggable="false"></div></dialog>
 <div id="navShade"></div><aside id="sideNav" aria-label="Menu principal"><p class="sign">SUA CABINE</p><button id="closeMenu" type="button" aria-label="Fechar menu">Fechar ×</button><nav><button type="button" data-nav="home">FOTOGRAFAR</button><button type="button" data-nav="photos">MINHAS FOTOS</button><button type="button" data-nav="store">LOJA DE TEMAS</button><button type="button" data-nav="account">MINHA CONTA</button></nav></aside>
 <script>
 window.Outframe = { themes: {}, registerTheme(t) { this.themes[t.id] = t; } };
 </script>
 <script>
-const STICKERS=[["Sinos", "assets/adesivos/natal/sinos.png", "natal", "assets/mini/sinos.png"], ["Guirlanda", "assets/adesivos/natal/guirlanda.png", "natal", "assets/mini/guirlanda.png"], ["Boneco de neve", "assets/adesivos/natal/boneco-de-neve.png", "natal", "assets/mini/boneco-de-neve.png"], ["Rena", "assets/adesivos/natal/rena.png", "natal", "assets/mini/rena.png"], ["Biscoito", "assets/adesivos/natal/biscoito.png", "natal", "assets/mini/biscoito.png"], ["Presente", "assets/adesivos/natal/presente.png", "natal", "assets/mini/presente.png"], ["Árvore", "assets/adesivos/natal/arvore.png", "natal", "assets/mini/arvore.png"], ["Noel", "assets/adesivos/natal/noel.png", "natal", "assets/mini/noel.png"], ["Lança-confete", "assets/adesivos/ano-novo/lanca-confete.png", "ano-novo", "assets/mini/lanca-confete.png"], ["Relógio", "assets/adesivos/ano-novo/relogio.png", "ano-novo", "assets/mini/relogio.png"], ["Fogos", "assets/adesivos/ano-novo/fogos.png", "ano-novo", "assets/mini/fogos.png"], ["Taças", "assets/adesivos/ano-novo/tacas.png", "ano-novo", "assets/mini/tacas.png"], ["2027", "assets/adesivos/ano-novo/2027.png", "ano-novo", "assets/mini/2027.png"], ["Lua", "assets/adesivos/ano-novo/lua.png", "ano-novo", "assets/mini/lua.png"], ["Varinha", "assets/adesivos/ano-novo/varinha.png", "ano-novo", "assets/mini/varinha.png"], ["Balões", "assets/adesivos/ano-novo/baloes.png", "ano-novo", "assets/mini/baloes.png"]];
-const ART={'linho':'assets/temas/linho.jpg','ondas':'assets/temas/ondas.jpg','tintim':'assets/temas/tintim.jpg','constelacao':'assets/temas/constelacao.jpg','relogios':'assets/temas/relogios.jpg','meianoite':'assets/temas/meianoite.jpg','pinhas':'assets/temas/pinhas.jpg','lacos':'assets/temas/lacos.jpg','doces':'assets/temas/doces.jpg','azevinho':'assets/temas/azevinho.jpg',};
-const THUMB={"linho": "assets/temas/linho-mini.jpg", "ondas": "assets/temas/ondas-mini.jpg", "tintim": "assets/temas/tintim-mini.jpg", "constelacao": "assets/temas/constelacao-mini.jpg", "relogios": "assets/temas/relogios-mini.jpg", "meianoite": "assets/temas/meianoite-mini.jpg", "pinhas": "assets/temas/pinhas-mini.jpg", "lacos": "assets/temas/lacos-mini.jpg", "doces": "assets/temas/doces-mini.jpg", "azevinho": "assets/temas/azevinho-mini.jpg"};
+const STICKERS=[["Sinos", "assets/adesivos/natal/sinos.png", "natal", "assets/mini/sinos.png"], ["Guirlanda", "assets/adesivos/natal/guirlanda.png", "natal", "assets/mini/guirlanda.png"], ["Boneco de neve", "assets/adesivos/natal/boneco-de-neve.png", "natal", "assets/mini/boneco-de-neve.png"], ["Rena", "assets/adesivos/natal/rena.png", "natal", "assets/mini/rena.png"], ["Biscoito", "assets/adesivos/natal/biscoito.png", "natal", "assets/mini/biscoito.png"], ["Presente", "assets/adesivos/natal/presente.png", "natal", "assets/mini/presente.png"], ["Árvore", "assets/adesivos/natal/arvore.png", "natal", "assets/mini/arvore.png"], ["Noel", "assets/adesivos/natal/noel.png", "natal", "assets/mini/noel.png"], ["Lança-confete", "assets/adesivos/ano-novo/lanca-confete.png", "ano-novo", "assets/mini/lanca-confete.png"], ["Relógio", "assets/adesivos/ano-novo/relogio.png", "ano-novo", "assets/mini/relogio.png"], ["Fogos", "assets/adesivos/ano-novo/fogos.png", "ano-novo", "assets/mini/fogos.png"], ["Taças", "assets/adesivos/ano-novo/tacas.png", "ano-novo", "assets/mini/tacas.png"], ["2027", "assets/adesivos/ano-novo/2027.png", "ano-novo", "assets/mini/2027.png"], ["Lua", "assets/adesivos/ano-novo/lua.png", "ano-novo", "assets/mini/lua.png"], ["Varinha", "assets/adesivos/ano-novo/varinha.png", "ano-novo", "assets/mini/varinha.png"], ["Balões", "assets/adesivos/ano-novo/baloes.png", "ano-novo", "assets/mini/baloes.png"], ["Abóbora", "assets/embreve/adesivos/abobora.png", "halloween", "assets/mini/abobora.png"], ["Fantasma", "assets/embreve/adesivos/fantasma.png", "halloween", "assets/mini/fantasma.png"], ["Gato preto", "assets/embreve/adesivos/gato-preto.png", "halloween", "assets/mini/gato-preto.png"], ["Caldeirão", "assets/embreve/adesivos/caldeirao.png", "halloween", "assets/mini/caldeirao.png"]];
+const ART={'gatos':'assets/embreve/temas/gatos.jpg','caveiras':'assets/embreve/temas/caveiras.jpg','fantasminhas':'assets/embreve/temas/fantasminhas.jpg','teias':'assets/embreve/temas/teias.jpg','linho':'assets/temas/linho.jpg','ondas':'assets/temas/ondas.jpg','tintim':'assets/temas/tintim.jpg','constelacao':'assets/temas/constelacao.jpg','relogios':'assets/temas/relogios.jpg','meianoite':'assets/temas/meianoite.jpg','pinhas':'assets/temas/pinhas.jpg','lacos':'assets/temas/lacos.jpg','doces':'assets/temas/doces.jpg','azevinho':'assets/temas/azevinho.jpg',};
+const THUMB={"gatos": "assets/temas/gatos-mini.jpg", "caveiras": "assets/temas/caveiras-mini.jpg", "fantasminhas": "assets/temas/fantasminhas-mini.jpg", "teias": "assets/temas/teias-mini.jpg", "linho": "assets/temas/linho-mini.jpg", "ondas": "assets/temas/ondas-mini.jpg", "tintim": "assets/temas/tintim-mini.jpg", "constelacao": "assets/temas/constelacao-mini.jpg", "relogios": "assets/temas/relogios-mini.jpg", "meianoite": "assets/temas/meianoite-mini.jpg", "pinhas": "assets/temas/pinhas-mini.jpg", "lacos": "assets/temas/lacos-mini.jpg", "doces": "assets/temas/doces-mini.jpg", "azevinho": "assets/temas/azevinho-mini.jpg"};
 // Coordenadas em pixels da arte original. Proporção das fotos segue o guia (406x277).
 (() => {
   const dir = 'assets/themes/christmas/templates/';
   // Cartela 500x1700, medidas tiradas do guia. artX: 0 = esquerda da estampa, 1 = direita.
   // Categorias: 'natal', 'tradicional' ou 'ano-novo'. Novo tema: inclua a imagem em ART e chame make(id, nome, categoria).
-  const make = (id, name, category = 'natal') => ({ id, name, category, src: ART[id], premium: category !== 'tradicional', width: 500, height: 1700, light: !['ondas', 'constelacao', 'meianoite', 'lacos', 'azevinho'].includes(id), tile: true,
+  const make = (id, name, category = 'natal') => ({ id, name, category, src: ART[id], premium: category !== 'tradicional', width: 500, height: 1700, soon: category === 'halloween', light: !['gatos', 'teias', 'ondas', 'constelacao', 'meianoite', 'lacos', 'azevinho'].includes(id), tile: true,
     // Artes com enfeites nos cantos: topo e base inteiros, meio liso preenchido [fim do topo, início da base]
     split: { fogos: [500, 850], brinde: [510, 510] }[id], radius: 15, artX: .5,
     slots: [215, 535, 855, 1175].map(y => ({ x: 30, y, w: 440, h: 300 })) });
@@ -309,6 +317,7 @@ const THUMB={"linho": "assets/temas/linho-mini.jpg", "ondas": "assets/temas/onda
       make('linho', 'Linho', 'tradicional'), make('ondas', 'Ondas', 'tradicional'),
       make('tintim', 'Tim-tim', 'ano-novo'), make('constelacao', 'Constelação', 'ano-novo'),
       make('relogios', 'Relógios', 'ano-novo'), make('meianoite', 'Meia-noite', 'ano-novo'),
+      make('gatos', 'Gatos', 'halloween'), make('caveiras', 'Caveiras', 'halloween'), make('fantasminhas', 'Fantasminhas', 'halloween'), make('teias', 'Teias', 'halloween'),
       make('pinhas', 'Pinheiros'), make('lacos', 'Laços'), make('doces', 'Biscoitos'), make('azevinho', 'Azevinho')
     ]
   });
@@ -565,7 +574,8 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
   templates.list().forEach(t => {
     const i = new Image(); i.src = THUMB[t.id]; i.alt = '';
     const b = document.createDocumentFragment(); b.append(i, t.name);
-    button('templates', b, 'template', t.id, () => { if (t.premium && !window.Premium?.active()) return window.Premium.open(); template = t; change(); });
+    button('templates', b, 'template', t.id, () => { if (t.soon && !window.Premium?.admin) return alert('Halloween chega em breve!');
+    if (!t.soon && t.premium && !window.Premium?.active()) return window.Premium.open(); template = t; change(); });
   });
   const pick = cat => {
     let total = 0;
@@ -574,8 +584,8 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
     $('empty').hidden = total > 0;
     $('artx').parentElement.hidden = !!(template.split || template.tile) || template.category !== cat;
   };
-  templates.list().forEach(t => { const b = document.querySelector(`[data-template="${t.id}"]`); b.dataset.group = t.category; if (t.premium) b.dataset.lock = ''; });
-  Object.entries({ tradicional: 'Tradicional', natal: 'Natal', 'ano-novo': 'Ano Novo' })
+  templates.list().forEach(t => { const b = document.querySelector(`[data-template="${t.id}"]`); b.dataset.group = t.category; if (t.soon) b.dataset.soon = ''; else if (t.premium) b.dataset.lock = ''; });
+  Object.entries({ tradicional: 'Tradicional', natal: 'Natal', 'ano-novo': 'Ano Novo', halloween: 'Halloween' })
     .forEach(([k, name]) => button('cats', name, 'cat', k, () => pick(k)));
   pick(template.category);
   [0,1,2,3].forEach(i => button('photos', 'Foto ' + (i+1), 'photo', i, () => { selected = i; sync(); }));
@@ -597,9 +607,11 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
     const image = new Image(); image.src = mini; image.alt = name;
     const b = Object.assign(document.createElement('button'), { type: 'button', title: name });
     b.setAttribute('aria-label', 'Adicionar ' + name); b.append(image);
-    b.dataset.lock = '';
+    const soon = set === 'halloween';
+    b.dataset[soon ? 'soon' : 'lock'] = '';
     b.onclick = async () => {
-      if (!window.Premium?.active()) return window.Premium.open();
+      if (soon && !window.Premium?.admin) return alert('Halloween chega em breve!');
+      if (!soon && !window.Premium?.active()) return window.Premium.open();
       const full = new Image();
       try { full.src = await window.Premium.file(src); await full.decode(); } catch { return message('Não foi possível carregar o adesivo.'); }
       // entra no espaço livre do final; cada novo adesivo fica um pouco deslocado
@@ -612,7 +624,7 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
     document.querySelectorAll('[data-set]').forEach(b => b.hidden = b.dataset.set !== set);
     document.querySelectorAll('[data-pack]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pack === set));
   };
-  [['natal', 'Natal'], ['ano-novo', 'Ano Novo']].forEach(([set, label]) => {
+  [['natal', 'Natal'], ['ano-novo', 'Ano Novo'], ['halloween', 'Halloween']].forEach(([set, label]) => {
     const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
     b.dataset.pack = set; b.onclick = () => pickSet(set); $('stickerCats').append(b);
   });
@@ -722,7 +734,7 @@ let profile = null;
 let activeView = 'auth';
 
 let pendingConsent = false, wanted = 'home';
-const LEGAL = { version: '2026-12-24', responsible: 'Fabio Maello Rodrigues Peres', contact: 'maellodesign@gmail.com' };
+const LEGAL = { version: '2026-12-24-2', responsible: 'Fabio Maello Rodrigues Peres', contact: 'maellodesign@gmail.com' };
 // Usa a tabela legal_acceptances; enquanto ela não existir, usa os dados da conta
 function ageFrom(date) {
   const birth = new Date(date + 'T00:00:00'), now = new Date();
@@ -881,7 +893,7 @@ $('signOut').onclick = async () => {
   if (!supabase) return;
   const { error } = await supabase.auth.signOut();
   if (error) { alert(friendly(error)); return; }
-  if (Premium.active()) location.reload();
+  if (Premium.active() || Premium.admin) location.reload();
     document.querySelector('[data-admin]')?.remove(); currentUser = null; profile = null; pendingConsent = false; closeMenu(); screen('auth'); setAuthMode('signin');
 };
 $('profileForm').onsubmit = async e => {
@@ -898,6 +910,25 @@ $('passwordForm').onsubmit = async e => {
   if (error) alert(friendly(error)); else { e.currentTarget.reset(); alert('Senha alterada com sucesso.'); }
 };
 
+const RETENTION_MS = 7 * 24 * 60 * 60 * 1000; // o mesmo prazo da rotina no servidor
+function paintExpiry(el) {
+  const deadline = +el.dataset.expires, left = deadline - Date.now(), days = Math.floor(left / 86400000);
+  const when = new Date(deadline).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const text = left <= 0 ? 'Prazo encerrado: será excluída em instantes' : days < 1 ? 'Menos de 24 horas restantes' : days === 1 ? '1 dia restante' : days + ' dias restantes';
+  el.textContent = left <= 0 ? text : `${text} · exclusão em ${when}`;
+  el.classList.toggle('soon', left < 86400000);
+}
+setInterval(() => document.querySelectorAll('.expiry').forEach(paintExpiry), 60000);
+// Mostrado antes do primeiro salvamento e registrado na conta
+async function confirmRetention() {
+  if (currentUser.user_metadata?.retention_notice_at) return true;
+  const dialog = $('retentionDialog'); dialog.returnValue = ''; dialog.showModal();
+  await new Promise(done => dialog.addEventListener('close', done, { once: true }));
+  if (dialog.returnValue !== 'ok') return false;
+  const { data } = await supabase.auth.updateUser({ data: { retention_notice_at: new Date().toISOString() } });
+  if (data?.user) currentUser = data.user;
+  return true;
+}
 async function loadGallery() {
   $('galleryStatus').textContent = 'Carregando suas fotos...';
   $('savedGallery').replaceChildren();
@@ -924,12 +955,16 @@ async function loadGallery() {
       await loadGallery();
     };
     const zoomButton = document.createElement('button'); zoomButton.type = 'button'; zoomButton.textContent = 'Ampliar'; zoomButton.onclick = img.onclick;
-    actions.append(zoomButton, download, del); card.append(img, title, date, actions); $('savedGallery').append(card);
+    actions.append(zoomButton, download, del);
+    const expiry = document.createElement('p'); expiry.className = 'expiry';
+    expiry.dataset.expires = new Date(item.created_at).getTime() + RETENTION_MS; paintExpiry(expiry);
+    card.append(img, title, date, expiry, actions); $('savedGallery').append(card);
   }
 }
 async function saveCurrentPhoto() {
   const button = $('savePhoto'); button.disabled = true; button.textContent = 'SALVANDO...';
   try {
+    if (!await confirmRetention()) return;
     const blob = await window.SuaCabine.currentStripBlob('image/png');
     const fileName = window.SuaCabine.currentFileName();
     const path = `${currentUser.id}/${crypto.randomUUID()}-${fileName}`;
@@ -949,6 +984,7 @@ function renderShop() {
   const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text || '' });
   [['natal', 'Natal', 'PREMIUM', 'Estampas para as fotos de fim de ano em família.'],
    ['ano-novo', 'Ano Novo', 'PREMIUM', 'Fogos e brindes para celebrar a virada.'],
+   ['halloween', 'Halloween', 'EM BREVE', 'Novos temas e adesivos chegando.'],
    ['tradicional', 'Tradicional', 'GRÁTIS', 'Fundos clássicos, liberados para todas as contas.']].forEach(([id, name, label, text]) => {
     const themes = templates.filter(t => t.category === id);
     const folder = el('details', 'folder'), summary = el('summary'), list = el('div', 'folderThemes');
@@ -957,7 +993,8 @@ function renderShop() {
       const card = el('article', 'shopCard'), preview = el('div', 'shopPreview'), img = el('img');
       img.src = THUMB[t.id]; img.alt = `Prévia do tema ${t.name}`; img.loading = 'lazy';
       preview.append(img);
-      if (t.premium) { preview.dataset.lock = ''; card.onclick = () => { if (!window.Premium.active()) window.Premium.open(); }; }
+      if (t.soon) preview.dataset.soon = '';
+      else if (t.premium) { preview.dataset.lock = ''; card.onclick = () => { if (!window.Premium.active()) window.Premium.open(); }; }
       card.append(preview, el('h3', '', t.name)); list.append(card);
     });
     folder.append(summary, list); grid.append(folder);
@@ -983,7 +1020,7 @@ async function initialize() {
   }
   supabase.auth.onAuthStateChange(async (_event, session) => {
     if (session?.user && !currentUser) await enterApp(session.user);
-    if (!session?.user && currentUser) { if (Premium.active()) location.reload();
+    if (!session?.user && currentUser) { if (Premium.active() || Premium.admin) location.reload();
     document.querySelector('[data-admin]')?.remove(); currentUser = null; profile = null; screen('auth'); }
   });
 }
@@ -1017,7 +1054,7 @@ const DOCS = {
     s('Para que usamos e com que base', 'Criar e proteger a conta e guardar as cartelas que você pede: execução do serviço (art. 7º, V, da LGPD).', 'Cumprir obrigações legais, quando houver.'),
     s('Proteção', 'Conexão criptografada (HTTPS), armazenamento privado e regras que limitam cada usuário aos próprios dados. Nenhum sistema é totalmente livre de riscos.'),
     s('Fornecedores', 'Supabase: autenticação, banco de dados e fotos, com o projeto na região de São Paulo.', 'Google: login com Google e fontes do site.', 'GitHub Pages: hospedagem do site.', 'jsDelivr: entrega de uma biblioteca do site.', 'Asaas: se você assinar, recebe nome, e-mail e CPF ou CNPJ para processar o pagamento. Os dados de cartão são informados direto a ele.', 'Alguns deles podem tratar dados fora do Brasil.'),
-    s('Retenção e exclusão', 'Você pode excluir cada cartela salva em Minhas Fotos.', `Em Minha Conta, o botão Excluir minha conta apaga a conta e todas as fotos salvas nela.`, 'Os dados da conta e as cartelas salvas são mantidos até você excluí-los ou pedir a exclusão.'),
+    s('Retenção e exclusão', 'Você pode excluir cada cartela salva em Minhas Fotos.', `Em Minha Conta, o botão Excluir minha conta apaga a conta e todas as fotos salvas nela.`, 'As cartelas salvas em Minhas Fotos ficam armazenadas temporariamente por até 7 dias, contados do momento em que são salvas. Depois, o arquivo e o registro são excluídos automaticamente, e a plataforma não consegue recuperá-los.', 'Baixe e guarde suas imagens antes do vencimento. Você também pode excluí-las antes do prazo.', 'Os dados da conta são mantidos até você excluí-la.'),
     s('Seus direitos (LGPD)', `Você pode pedir confirmação e acesso, correção, anonimização, bloqueio ou eliminação, portabilidade, informações sobre compartilhamento e revogação de consentimento, pelo contato: ${contact}. Nome e sobrenome podem ser corrigidos em Minha Conta. Também é possível reclamar à ANPD.`),
     s('Crianças e adolescentes', 'A plataforma pode ser usada por menores, e o melhor interesse deles vem primeiro (art. 14 da LGPD e ECA Digital, Lei 15.211/2025).', 'Para crianças (menores de 12 anos), o tratamento que depende de consentimento exige autorização específica e destacada de um dos pais ou responsável.', 'Pais e responsáveis: acompanhem o uso, só fotografem ou salvem imagens de menores com autorização e peçam informações, correção ou exclusão pelo contato acima.', 'Para saber a idade, pedimos a data de nascimento na criação da conta (ou no primeiro acesso, para quem entra com Google ou já tinha conta). Ela serve para identificar menores e aplicar os cuidados desta seção, não para publicidade.',
       'Menores de 18 anos precisam declarar que o pai, a mãe ou o responsável está presente e autoriza o cadastro.',
@@ -1025,6 +1062,7 @@ const DOCS = {
   termos: ['Termos de Uso',
     s('Sobre o serviço', `A Sua Cabine, operada por ${who}, é uma cabine de fotos digital no navegador.`),
     s('Conta', 'Informe dados verdadeiros e proteja sua senha.', 'Menores de 18 anos devem usar com o conhecimento e a participação do responsável.'),
+    s('Armazenamento temporário', 'Cada foto salva fica disponível por até 7 dias, contados do salvamento. Cabe a você baixá-la e guardá-la antes disso.', 'Após o prazo, a foto e seu registro são excluídos automaticamente, sem possibilidade de recuperação. Você pode excluí-la antes.'),
     s('Suas fotos', 'As fotos continuam sendo suas. Você autoriza apenas o armazenamento necessário para mostrá-las a você quando as salvar.', 'Fotografe outras pessoas somente com permissão e, no caso de menores, com a do responsável.'),
     s('Uso proibido', 'Conteúdo ilegal, ofensivo, íntimo sem consentimento ou que explore ou exponha crianças e adolescentes.', 'Invadir contas, burlar a segurança ou sobrecarregar o serviço.'),
     s('Temas e propriedade intelectual', 'Temas, molduras, marca e código podem ser usados para criar suas cartelas, não para revenda ou redistribuição. Direitos de terceiros pertencem aos respectivos titulares.'),
@@ -1093,7 +1131,8 @@ const Premium = window.Premium = {
   paid() { return this.status !== 'refunded' && !!this.until && new Date(this.until) > new Date(); },
   gift() { return !!this.grant?.active && (!this.grant.expires_at || new Date(this.grant.expires_at) > new Date()); },
   active() { return this.paid() || this.gift(); },
-  paint() { document.body.classList.toggle('premium', this.active()); },
+  admin: false,
+  paint() { document.body.classList.toggle('premium', this.active()); document.body.classList.toggle('admin', this.admin); },
   async refresh() {
     const [sub, gift] = await Promise.all([
       supabase.from('subscriptions').select('status,paid_until').maybeSingle(),
@@ -1101,12 +1140,15 @@ const Premium = window.Premium = {
     ]);
     this.until = sub.data?.paid_until || null; this.status = sub.data?.status || null;
     this.grant = gift.data || null;
+    const adm = await Promise.resolve(supabase.rpc('is_admin')).catch(() => ({}));
+    this.admin = adm.data === true;
     this.paint();
   },
   // Baixa do armazenamento privado; o banco só libera para assinantes
   async file(path) {
     if (!fileCache[path]) {
-      const { data, error } = await supabase.storage.from('premium').download(path.replace('assets/', ''));
+      const soon = path.startsWith('assets/embreve/'); // bucket separado, só administradores
+      const { data, error } = await supabase.storage.from(soon ? 'embreve' : 'premium').download(path.replace(soon ? 'assets/embreve/' : 'assets/', ''));
       if (error) throw error;
       fileCache[path] = URL.createObjectURL(data);
     }
@@ -1149,7 +1191,7 @@ const Premium = window.Premium = {
 setInterval(() => Premium.paint(), 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && currentUser) Premium.refresh().catch(() => {}); });
 // Moldura para centralizar o cadeado sobre a imagem
-document.querySelectorAll('button[data-lock] > img').forEach(img => {
+document.querySelectorAll('button[data-lock] > img, button[data-soon] > img').forEach(img => {
   const frame = Object.assign(document.createElement('span'), { className: 'lockFrame' });
   img.before(frame); frame.append(img);
 });
