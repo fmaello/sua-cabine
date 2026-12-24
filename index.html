@@ -139,6 +139,8 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
 .viewerBar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:10px}.viewerBar a{color:#1c2127;font-weight:600;padding:8px 12px}
 #viewerStage{flex:1;min-height:0;overflow:auto;display:flex;cursor:grab;user-select:none}#viewerImg{margin:auto;flex:none}
 #stickerList{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#stickerList button{padding:4px;border-radius:10px}#stickerList img{display:block;width:100%;aspect-ratio:1;object-fit:contain}#stickerTools label{display:block}.danger{color:#b01e30;border-color:#b01e30}
+#planDialog{width:min(420px,92vw);border:0;border-radius:18px;padding:22px;color:#1c2127}#planDialog::backdrop{background:#000a}#planDialog input{display:block;width:100%;padding:10px;margin-top:4px;font:inherit}
+body:not(.premium) [data-lock]{position:relative}body:not(.premium) [data-lock]::after{content:"🔒";position:absolute;top:4px;right:4px;font-size:.8rem}
 </style>
 </head>
 <body data-step="home">
@@ -214,7 +216,7 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
       <h2>Filtro</h2><div id="filters" class="chips"></div>
       <button id="all" type="button">Aplicar filtro às quatro</button>
       <h2>Ajustes</h2><div id="sliders"></div>
-      <h2>Adesivos</h2><div id="stickerList"></div>
+      <h2>Adesivos</h2><div id="stickerCats" class="chips"></div><div id="stickerList"></div>
       <div id="stickerTools" hidden><p class="small">Arraste o adesivo na cartela.</p><label>Tamanho<input type="range" id="stickerSize" min="50" max="480"></label><label>Girar<input type="range" id="stickerAngle" min="-180" max="180"></label><button type="button" id="stickerRemove">Remover adesivo</button></div>
       <div class="bar"><button id="reset" type="button">Restaurar foto</button><button id="finish" type="button" class="primary">Finalizar</button></div>
     </div>
@@ -236,7 +238,7 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
 </section>
 <section data-screen="store" id="storeScreen" hidden class="accountShell">
   <div class="sectionIntro"><p class="sign">EXPLORE</p><h1>Loja de Temas</h1><p>Escolha o clima da sua próxima lembrança.</p></div>
-  <div id="shopGrid" class="shopGrid"></div>
+  <button type="button" class="primary" data-plan>Assinar Premium</button><div id="shopGrid" class="shopGrid"></div>
 </section>
 <section data-screen="account" id="accountScreen" hidden class="accountShell">
   <div class="sectionIntro"><p class="sign">SEU ESPAÇO</p><h1>Minha Conta</h1></div>
@@ -256,6 +258,7 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
       <button type="submit">Alterar senha</button>
     </form>
     <hr style="border:0;border-top:1px solid #1c21271a;margin:24px 0">
+    <button type="button" data-plan>Minha assinatura</button>
     <form id="deleteForm" class="accountForm"><h2>Excluir minha conta</h2><p class="small">Apaga a conta e todas as fotos salvas. Não dá para desfazer.</p><label>Digite EXCLUIR para confirmar<input name="confirm" required pattern="EXCLUIR" autocomplete="off"></label><button type="submit" class="danger">Excluir minha conta</button><p id="deleteStatus" role="alert"></p></form>
     <button id="signOut" class="navSignout" type="button" style="margin-top:24px">Sign Out</button>
   </div>
@@ -267,13 +270,16 @@ input[type=range]::-webkit-slider-thumb{background:#fff}input[type=range]::-moz-
 <section data-screen="legal" hidden><article class="doc"><button type="button" id="legalBack">← Voltar</button><div id="legalBody"></div></article></section>
 </main>
 <footer id="siteFooter"><a href="#privacidade">Política de Privacidade</a><a href="#termos">Termos de Uso</a><a href="#cookies">Política de Cookies</a><a href="#assinaturas">Assinaturas e Recursos Premium</a></footer>
+<dialog id="planDialog" aria-label="Assinatura Premium"><h2>Sua Cabine Premium</h2><p>Libera os temas de Natal e Ano Novo e todos os adesivos.</p><p id="planPrice"></p>
+<form id="planForm"><label>CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" required></label><p class="small">Enviado ao Asaas para emitir a cobrança; não fica salvo na Sua Cabine. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p><button type="submit" class="primary" id="planSubmit">Assinar</button></form>
+<p id="planStatus" role="status"></p><div class="bar"><button type="button" id="planRefresh">Já paguei</button><button type="button" id="planCancel" hidden>Cancelar assinatura</button><button type="button" id="planClose">Fechar</button></div></dialog>
 <dialog id="viewer" aria-label="Visualizar cartela"><div class="viewerBar"><button type="button" data-zoom="-1" aria-label="Diminuir zoom">−</button><output id="zoomValue">100%</output><button type="button" data-zoom="1" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="0">Ajustar</button><a id="viewerDownload">Baixar</a><button type="button" id="viewerClose">Fechar</button></div><div id="viewerStage"><img id="viewerImg" alt="" draggable="false"></div></dialog>
 <div id="navShade"></div><aside id="sideNav" aria-label="Menu principal"><p class="sign">SUA CABINE</p><button id="closeMenu" type="button" aria-label="Fechar menu">Fechar ×</button><nav><button type="button" data-nav="home">FOTOGRAFAR</button><button type="button" data-nav="photos">MINHAS FOTOS</button><button type="button" data-nav="store">LOJA DE TEMAS</button><button type="button" data-nav="account">MINHA CONTA</button></nav></aside>
 <script>
 window.Outframe = { themes: {}, registerTheme(t) { this.themes[t.id] = t; } };
 </script>
 <script>
-const STICKERS=[["Sinos", "assets/img/4bf48664a9.png"], ["Guirlanda", "assets/img/4c005cbaa8.png"], ["Boneco de neve", "assets/img/81c2757374.png"], ["Rena", "assets/img/8c4e7af36f.png"], ["Biscoito", "assets/img/b4198aeb19.png"], ["Presente", "assets/img/b1972bed82.png"], ["Árvore", "assets/img/36d8b86374.png"], ["Noel", "assets/img/8ce7b4a858.png"], ["Lança-confete", "assets/img/ec7ae0d221.png"], ["Relógio", "assets/img/9137fead76.png"], ["Fogos", "assets/img/d77e594de5.png"], ["Taças", "assets/img/6c467af9ec.png"]];
+const STICKERS=[["Sinos", "assets/adesivos/natal/sinos.png", "natal", "assets/mini/sinos.png"], ["Guirlanda", "assets/adesivos/natal/guirlanda.png", "natal", "assets/mini/guirlanda.png"], ["Boneco de neve", "assets/adesivos/natal/boneco-de-neve.png", "natal", "assets/mini/boneco-de-neve.png"], ["Rena", "assets/adesivos/natal/rena.png", "natal", "assets/mini/rena.png"], ["Biscoito", "assets/adesivos/natal/biscoito.png", "natal", "assets/mini/biscoito.png"], ["Presente", "assets/adesivos/natal/presente.png", "natal", "assets/mini/presente.png"], ["Árvore", "assets/adesivos/natal/arvore.png", "natal", "assets/mini/arvore.png"], ["Noel", "assets/adesivos/natal/noel.png", "natal", "assets/mini/noel.png"], ["Lança-confete", "assets/adesivos/ano-novo/lanca-confete.png", "ano-novo", "assets/mini/lanca-confete.png"], ["Relógio", "assets/adesivos/ano-novo/relogio.png", "ano-novo", "assets/mini/relogio.png"], ["Fogos", "assets/adesivos/ano-novo/fogos.png", "ano-novo", "assets/mini/fogos.png"], ["Taças", "assets/adesivos/ano-novo/tacas.png", "ano-novo", "assets/mini/tacas.png"]];
 const ART={'linho':'assets/temas/linho.jpg','ondas':'assets/temas/ondas.jpg','tintim':'assets/temas/tintim.jpg','constelacao':'assets/temas/constelacao.jpg','relogios':'assets/temas/relogios.jpg','meianoite':'assets/temas/meianoite.jpg','pinhas':'assets/temas/pinhas.jpg','lacos':'assets/temas/lacos.jpg','doces':'assets/temas/doces.jpg','azevinho':'assets/temas/azevinho.jpg',};
 const THUMB={"linho": "assets/temas/linho-mini.jpg", "ondas": "assets/temas/ondas-mini.jpg", "tintim": "assets/temas/tintim-mini.jpg", "constelacao": "assets/temas/constelacao-mini.jpg", "relogios": "assets/temas/relogios-mini.jpg", "meianoite": "assets/temas/meianoite-mini.jpg", "pinhas": "assets/temas/pinhas-mini.jpg", "lacos": "assets/temas/lacos-mini.jpg", "doces": "assets/temas/doces-mini.jpg", "azevinho": "assets/temas/azevinho-mini.jpg"};
 // Coordenadas em pixels da arte original. Proporção das fotos segue o guia (406x277).
@@ -281,7 +287,7 @@ const THUMB={"linho": "assets/temas/linho-mini.jpg", "ondas": "assets/temas/onda
   const dir = 'assets/themes/christmas/templates/';
   // Cartela 500x1700, medidas tiradas do guia. artX: 0 = esquerda da estampa, 1 = direita.
   // Categorias: 'natal', 'tradicional' ou 'ano-novo'. Novo tema: inclua a imagem em ART e chame make(id, nome, categoria).
-  const make = (id, name, category = 'natal') => ({ id, name, category, src: ART[id], width: 500, height: 1700, light: !['ondas', 'constelacao', 'meianoite', 'lacos', 'azevinho'].includes(id), tile: true,
+  const make = (id, name, category = 'natal') => ({ id, name, category, src: ART[id], premium: category !== 'tradicional', width: 500, height: 1700, light: !['ondas', 'constelacao', 'meianoite', 'lacos', 'azevinho'].includes(id), tile: true,
     // Artes com enfeites nos cantos: topo e base inteiros, meio liso preenchido [fim do topo, início da base]
     split: { fogos: [500, 850], brinde: [510, 510] }[id], radius: 15, artX: .5,
     slots: [215, 535, 855, 1175].map(y => ({ x: 30, y, w: 440, h: 300 })) });
@@ -305,7 +311,7 @@ Outframe.templates = {
       const i = new Image();
       i.onload = () => ok(i);
       i.onerror = () => { delete this.images[t.id]; fail(new Error('Não foi possível carregar ' + t.src)); };
-      i.src = t.src;
+      if (t.premium) window.Premium.file(t.src).then(u => i.src = u, i.onerror); else i.src = t.src;
     });
   }
 };
@@ -547,7 +553,7 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
   templates.list().forEach(t => {
     const i = new Image(); i.src = THUMB[t.id]; i.alt = '';
     const b = document.createDocumentFragment(); b.append(i, t.name);
-    button('templates', b, 'template', t.id, () => { template = t; change(); });
+    button('templates', b, 'template', t.id, () => { if (t.premium && !window.Premium?.active()) return window.Premium.open(); template = t; change(); });
   });
   const pick = cat => {
     let total = 0;
@@ -556,7 +562,7 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
     $('empty').hidden = total > 0;
     $('artx').parentElement.hidden = !!(template.split || template.tile) || template.category !== cat;
   };
-  templates.list().forEach(t => document.querySelector(`[data-template="${t.id}"]`).dataset.group = t.category);
+  templates.list().forEach(t => { const b = document.querySelector(`[data-template="${t.id}"]`); b.dataset.group = t.category; if (t.premium) b.dataset.lock = ''; });
   Object.entries({ tradicional: 'Tradicional', natal: 'Natal', 'ano-novo': 'Ano Novo' })
     .forEach(([k, name]) => button('cats', name, 'cat', k, () => pick(k)));
   pick(template.category);
@@ -575,17 +581,30 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
     sticker = k; $('stickerTools').hidden = !k;
     if (k) { $('stickerSize').value = k.size; $('stickerAngle').value = k.angle; }
   }
-  STICKERS.forEach(([name, src]) => {
-    const image = new Image(); image.src = src; image.alt = name;
+  STICKERS.forEach(([name, src, set, mini]) => {
+    const image = new Image(); image.src = mini; image.alt = name;
     const b = Object.assign(document.createElement('button'), { type: 'button', title: name });
     b.setAttribute('aria-label', 'Adicionar ' + name); b.append(image);
-    b.onclick = () => {
+    b.dataset.lock = '';
+    b.onclick = async () => {
+      if (!window.Premium?.active()) return window.Premium.open();
+      const full = new Image();
+      try { full.src = await window.Premium.file(src); await full.decode(); } catch { return message('Não foi possível carregar o adesivo.'); }
       // entra no espaço livre do final; cada novo adesivo fica um pouco deslocado
-      const k = { image, x: 130 + (composer.stickers.length % 4) * 80, y: 1590, size: 150, angle: 0 };
+      const k = { image: full, x: 130 + (composer.stickers.length % 4) * 80, y: 1590, size: 150, angle: 0 };
       composer.stickers.push(k); pickSticker(k); draw();
     };
-    $('stickerList').append(b);
+    b.dataset.set = set; $('stickerList').append(b);
   });
+  const pickSet = set => {
+    document.querySelectorAll('[data-set]').forEach(b => b.hidden = b.dataset.set !== set);
+    document.querySelectorAll('[data-pack]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pack === set));
+  };
+  [['natal', 'Natal'], ['ano-novo', 'Ano Novo']].forEach(([set, label]) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+    b.dataset.pack = set; b.onclick = () => pickSet(set); $('stickerCats').append(b);
+  });
+  pickSet('natal');
   $('stickerSize').oninput = e => { sticker.size = +e.target.value; draw(); };
   $('stickerAngle').oninput = e => { sticker.angle = +e.target.value; draw(); };
   $('stickerRemove').onclick = () => { composer.stickers = composer.stickers.filter(k => k !== sticker); pickSticker(null); draw(); };
@@ -691,7 +710,7 @@ let profile = null;
 let activeView = 'auth';
 
 let pendingConsent = false, wanted = 'home';
-const LEGAL = { version: '2026-12-23', responsible: 'Fabio Maello Rodrigues Peres', contact: 'maellodesign@gmail.com' };
+const LEGAL = { version: '2026-12-24', responsible: 'Fabio Maello Rodrigues Peres', contact: 'maellodesign@gmail.com' };
 // Usa a tabela legal_acceptances; enquanto ela não existir, usa os dados da conta
 function ageFrom(date) {
   const birth = new Date(date + 'T00:00:00'), now = new Date();
@@ -755,6 +774,7 @@ async function enterApp(user) {
   currentUser = user;
   const info = user.user_metadata || {};
   const hasAge = info.birth_date && (ageFrom(info.birth_date) >= 18 || info.guardian_declared);
+  await Premium.refresh().catch(() => {});
   pendingConsent = !(await hasAccepted(user).catch(() => false)) || !hasAge;
   $('accountMenu').style.display = 'block';
   try {
@@ -848,7 +868,8 @@ $('signOut').onclick = async () => {
   if (!supabase) return;
   const { error } = await supabase.auth.signOut();
   if (error) { alert(friendly(error)); return; }
-  currentUser = null; profile = null; pendingConsent = false; closeMenu(); screen('auth'); setAuthMode('signin');
+  if (Premium.active()) location.reload();
+    currentUser = null; profile = null; pendingConsent = false; closeMenu(); screen('auth'); setAuthMode('signin');
 };
 $('profileForm').onsubmit = async e => {
   e.preventDefault(); const form = e.currentTarget;
@@ -913,8 +934,8 @@ function renderShop() {
   const grid = $('shopGrid'); grid.replaceChildren();
   const templates = window.Outframe?.templates?.list?.() || [];
   const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text || '' });
-  [['natal', 'Natal', 'PREMIUM EM BREVE', 'Estampas para as fotos de fim de ano em família.'],
-   ['ano-novo', 'Ano Novo', 'PREMIUM EM BREVE', 'Fogos e brindes para celebrar a virada.'],
+  [['natal', 'Natal', 'PREMIUM', 'Estampas para as fotos de fim de ano em família.'],
+   ['ano-novo', 'Ano Novo', 'PREMIUM', 'Fogos e brindes para celebrar a virada.'],
    ['tradicional', 'Tradicional', 'GRÁTIS', 'Fundos clássicos, liberados para todas as contas.']].forEach(([id, name, label, text]) => {
     const themes = templates.filter(t => t.category === id);
     const folder = el('details', 'folder'), summary = el('summary'), list = el('div', 'folderThemes');
@@ -947,7 +968,8 @@ async function initialize() {
   }
   supabase.auth.onAuthStateChange(async (_event, session) => {
     if (session?.user && !currentUser) await enterApp(session.user);
-    if (!session?.user && currentUser) { currentUser = null; profile = null; screen('auth'); }
+    if (!session?.user && currentUser) { if (Premium.active()) location.reload();
+    currentUser = null; profile = null; screen('auth'); }
   });
 }
 
@@ -979,7 +1001,7 @@ const DOCS = {
     s('Fotografias', 'A câmera e a edição funcionam no seu aparelho. Uma cartela só é enviada quando você escolhe salvá-la na conta. Ela fica em um armazenamento privado, acessível pela sua conta; quem administra a infraestrutura tem acesso técnico. Não publicamos suas fotos nem as usamos em publicidade ou para treinar inteligência artificial.'),
     s('Para que usamos e com que base', 'Criar e proteger a conta e guardar as cartelas que você pede: execução do serviço (art. 7º, V, da LGPD).', 'Cumprir obrigações legais, quando houver.'),
     s('Proteção', 'Conexão criptografada (HTTPS), armazenamento privado e regras que limitam cada usuário aos próprios dados. Nenhum sistema é totalmente livre de riscos.'),
-    s('Fornecedores', 'Supabase: autenticação, banco de dados e fotos, com o projeto na região de São Paulo.', 'Google: login com Google e fontes do site.', 'GitHub Pages: hospedagem do site.', 'jsDelivr: entrega de uma biblioteca do site.', 'Alguns deles podem tratar dados fora do Brasil.'),
+    s('Fornecedores', 'Supabase: autenticação, banco de dados e fotos, com o projeto na região de São Paulo.', 'Google: login com Google e fontes do site.', 'GitHub Pages: hospedagem do site.', 'jsDelivr: entrega de uma biblioteca do site.', 'Asaas: se você assinar, recebe nome, e-mail e CPF ou CNPJ para processar o pagamento. Os dados de cartão são informados direto a ele.', 'Alguns deles podem tratar dados fora do Brasil.'),
     s('Retenção e exclusão', 'Você pode excluir cada cartela salva em Minhas Fotos.', `Em Minha Conta, o botão Excluir minha conta apaga a conta e todas as fotos salvas nela.`, 'Os dados da conta e as cartelas salvas são mantidos até você excluí-los ou pedir a exclusão.'),
     s('Seus direitos (LGPD)', `Você pode pedir confirmação e acesso, correção, anonimização, bloqueio ou eliminação, portabilidade, informações sobre compartilhamento e revogação de consentimento, pelo contato: ${contact}. Nome e sobrenome podem ser corrigidos em Minha Conta. Também é possível reclamar à ANPD.`),
     s('Crianças e adolescentes', 'A plataforma pode ser usada por menores, e o melhor interesse deles vem primeiro (art. 14 da LGPD e ECA Digital, Lei 15.211/2025).', 'Para crianças (menores de 12 anos), o tratamento que depende de consentimento exige autorização específica e destacada de um dos pais ou responsável.', 'Pais e responsáveis: acompanhem o uso, só fotografem ou salvem imagens de menores com autorização e peçam informações, correção ou exclusão pelo contato acima.', 'Para saber a idade, pedimos a data de nascimento na criação da conta (ou no primeiro acesso, para quem entra com Google ou já tinha conta). Ela serve para identificar menores e aplicar os cuidados desta seção, não para publicidade.',
@@ -1000,9 +1022,11 @@ const DOCS = {
     s('Opcionais', 'Não usamos cookies de análise, publicidade ou rastreamento. Por isso não há aviso para aceitar ou rejeitar. Se isso mudar, pediremos seu consentimento antes, com opção de rejeitar e de mudar a escolha depois.'),
     s('Como gerenciar', 'Saia da conta ou apague os dados do site nas configurações do navegador. Sem o armazenamento necessário, o login não se mantém.')],
   assinaturas: ['Assinaturas e Recursos Premium',
-    s('Como é hoje', 'Não há cobrança: os recursos e temas disponíveis na cabine estão liberados.'),
-    s('No futuro', 'Os temas Tradicionais devem continuar liberados para todas as contas. Outros temas poderão fazer parte de uma assinatura recorrente, com uso pessoal do conteúdo exclusivo, sem revenda ou redistribuição.'),
-    s('Contratação, renovação e cancelamento', 'Essas funções ainda não existem. As condições serão publicadas, de forma clara, antes de qualquer cobrança. Menores não devem contratar sem o responsável.')]
+    s('O que é grátis', 'A cabine e os temas Tradicionais, para todas as contas.'),
+    s('O que é Premium', 'Temas de Natal e Ano Novo e os adesivos, para uso pessoal nas suas cartelas, sem revenda ou redistribuição.'),
+    s('Cobrança', 'Assinatura mensal, com o valor exibido antes da contratação. O pagamento é processado pelo Asaas. O acesso é liberado após a confirmação.'),
+    s('Cancelamento e arrependimento', 'Cancele quando quiser em Minha assinatura; o acesso continua até o fim do período pago.', `Você pode desistir em até 7 dias da contratação e receber o valor de volta, pedindo pelo e-mail ${contact}.`),
+    s('Menores', 'Somente maiores de 18 anos podem assinar.')]
 };
 let backTo = 'auth';
 function route() {
@@ -1010,7 +1034,7 @@ function route() {
   if (!doc) return;
   if (activeView !== 'legal') backTo = activeView || 'auth';
   const [title, ...parts] = doc;
-  $('legalBody').innerHTML = `<h1>${title}</h1><p class="small">Última atualização: 23 de dezembro de 2026.</p>` + parts.join('');
+  $('legalBody').innerHTML = `<h1>${title}</h1><p class="small">Última atualização: 24 de dezembro de 2026.</p>` + parts.join('');
   screen('legal');
 }
 addEventListener('hashchange', route);
@@ -1045,6 +1069,62 @@ $('deleteForm').onsubmit = async e => {
   form.reset(); $('deleteStatus').textContent = '';
   await supabase.auth.signOut({ scope: 'local' });
   alert('Sua conta e suas fotos foram excluídas.');
+};
+const fileCache = {};
+const Premium = window.Premium = {
+  until: null, status: null,
+  active() { return !!this.until && new Date(this.until) > new Date(); },
+  async refresh() {
+    const { data } = await supabase.from('subscriptions').select('status,paid_until').maybeSingle();
+    this.until = data?.paid_until || null; this.status = data?.status || null;
+    document.body.classList.toggle('premium', this.active());
+  },
+  // Baixa do armazenamento privado; o banco só libera para assinantes
+  async file(path) {
+    if (!fileCache[path]) {
+      const { data, error } = await supabase.storage.from('premium').download(path.replace('assets/', ''));
+      if (error) throw error;
+      fileCache[path] = URL.createObjectURL(data);
+    }
+    return fileCache[path];
+  },
+  async call(body) {
+    const { data, error } = await supabase.functions.invoke('asaas-checkout', { body });
+    if (error || !data) throw new Error('Não foi possível falar com o sistema de pagamento.');
+    if (data.error) throw new Error(data.error);
+    return data;
+  },
+  async open() {
+    $('planDialog').showModal(); $('planStatus').textContent = 'Carregando...';
+    try {
+      await this.refresh();
+      const info = await this.call({ action: 'price' });
+      const canceled = this.status === 'canceled';
+      $('planPrice').textContent = info.configured ? info.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' por mês' : 'A assinatura ainda não está disponível.';
+      $('planForm').hidden = !info.configured || (this.active() && !canceled);
+      $('planCancel').hidden = !this.status || canceled;
+      $('planStatus').textContent = this.active() ? 'Premium liberado até ' + new Date(this.until).toLocaleDateString('pt-BR') + '.' : '';
+    } catch (e) { $('planStatus').textContent = e.message; }
+  }
+};
+document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => Premium.open());
+$('planClose').onclick = () => $('planDialog').close();
+$('planDialog').querySelector('a').onclick = () => $('planDialog').close();
+$('planRefresh').onclick = () => Premium.open();
+$('planForm').onsubmit = async e => {
+  e.preventDefault();
+  const tab = window.open('', '_blank'); // aberto já no clique para não ser bloqueado
+  $('planSubmit').disabled = true; $('planStatus').textContent = 'Gerando a cobrança...';
+  try {
+    const { url } = await Premium.call({ action: 'subscribe', cpfCnpj: $('planDoc').value });
+    if (tab) tab.location = url; else location.href = url;
+    $('planDoc').value = ''; $('planStatus').textContent = 'Pague na aba do Asaas e depois toque em "Já paguei".';
+  } catch (err) { tab?.close(); $('planStatus').textContent = err.message; }
+  $('planSubmit').disabled = false;
+};
+$('planCancel').onclick = async () => {
+  if (!confirm('Cancelar a assinatura? O acesso continua até o fim do período pago.')) return;
+  try { await Premium.call({ action: 'cancel' }); await Premium.open(); } catch (e) { $('planStatus').textContent = e.message; }
 };
 const firstHash = location.hash;
 await initialize();
