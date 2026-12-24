@@ -154,6 +154,8 @@ body:not(.premium) [data-lock] .lockFrame::after,body:not(.premium) .shopPreview
 body:not(.admin) [data-soon]{position:relative}body:not(.admin) [data-soon] img{filter:grayscale(.95) brightness(.75);border-radius:8px}
 body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[data-soon]::after{content:"EM BREVE";position:absolute;left:50%;top:50%;translate:-50% -50%;white-space:nowrap;font:600 .58rem/1 Figtree,system-ui,sans-serif;letter-spacing:.08em;color:#fff;background:#1c2127b0;border-radius:4px;padding:4px 5px;pointer-events:none}
 .shopPreview[data-soon]{position:relative}
+#cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}#cats button{padding:6px 2px;font-size:.82rem;white-space:nowrap;text-transform:uppercase}
+#savedGallery{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))!important}
 </style>
 </head>
 <body data-step="home">
@@ -289,7 +291,7 @@ body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[dat
 <h2>Histórico</h2><label>Filtrar por e-mail<input id="grantFilter" type="search"></label><div id="grantList"></div></div></section>
 </main>
 <footer id="siteFooter"><a href="#privacidade">Política de Privacidade</a><a href="#termos">Termos de Uso</a><a href="#cookies">Política de Cookies</a><a href="#assinaturas">Assinaturas e Recursos Premium</a></footer>
-<dialog id="planDialog" aria-label="Assinatura Premium"><h2>Sua Cabine Premium</h2><p>Libera os temas de Natal e Ano Novo e todos os adesivos.</p><p id="planPrice">R$ 5,99 por mês</p><p id="planBadge" hidden></p><p id="planNote" class="small"></p>
+<dialog id="planDialog" aria-label="Assinatura Premium"><h2>Sua Cabine Premium</h2><p>Libera temas e adesivos exclusivos.</p><p id="planPrice">R$ 5,99 por mês</p><p id="planBadge" hidden></p><p id="planNote" class="small"></p>
 <form id="planForm"><label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" required></label><p class="small">Enviado ao Asaas para emitir a cobrança; não fica salvo na Sua Cabine. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p><button type="submit" class="primary" id="planSubmit">Assinar</button></form>
 <p id="planStatus" role="status"></p><div class="bar"><button type="button" id="planRefresh">Já paguei</button><button type="button" id="planCancel" hidden>Cancelar assinatura</button><button type="button" id="planClose">Fechar</button></div></dialog>
 <dialog id="retentionDialog" aria-labelledby="retentionTitle"><h2 id="retentionTitle">Suas fotos têm prazo de armazenamento!</h2><p>Suas fotos ficam disponíveis na SUA CABINE por até 7 dias após serem salvas.</p><p>Para guardar suas lembranças, baixe as imagens e salve-as na galeria do seu celular ou computador.</p><p>Após esse período, elas serão excluídas automaticamente dos nossos servidores.</p><form method="dialog"><button value="ok" class="primary">Entendi</button></form></dialog>
@@ -960,6 +962,9 @@ async function loadGallery() {
     expiry.dataset.expires = new Date(item.created_at).getTime() + RETENTION_MS; paintExpiry(expiry);
     card.append(img, title, date, expiry, actions); $('savedGallery').append(card);
   }
+  // conta só o que realmente apareceu
+  const shown = $('savedGallery').children.length;
+  $('galleryStatus').textContent = `${shown} cartela(s) salva(s).` + (shown < data.length ? ` ${data.length - shown} não pôde(ram) ser carregada(s).` : '');
 }
 async function saveCurrentPhoto() {
   const button = $('savePhoto'); button.disabled = true; button.textContent = 'SALVANDO...';
