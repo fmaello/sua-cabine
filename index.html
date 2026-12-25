@@ -156,10 +156,35 @@ body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[dat
 .shopPreview[data-soon]{position:relative}
 #cats{display:grid;grid-template-columns:1fr 1fr;gap:6px}#cats button{padding:6px 2px;font-size:.82rem;white-space:nowrap;text-transform:uppercase}
 #savedGallery{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))!important}
+.stage{touch-action:manipulation}#selBox{position:absolute;translate:-50% -50%;border:1.5px dashed #b01e30;border-radius:6px;pointer-events:none;z-index:5;box-shadow:0 0 0 1px #fff8}
+#selDelete,#selHandle{position:absolute;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;display:grid;place-items:center;pointer-events:auto;touch-action:none;background:#fff;color:#1c2127;border:1px solid #1c212740;box-shadow:0 2px 8px #0004;font-size:1.1rem;line-height:1}
+#selDelete{left:-18px;top:-18px}#selHandle{right:-18px;bottom:-18px;cursor:nwse-resize;user-select:none}
+#stickerOpen,#stickerDone{display:none}
+@media(max-width:920px){
+.stage{position:relative!important}
+body[data-step=edit] #studio{padding-bottom:76px}
+#stickerOpen{display:block;position:fixed;left:50%;translate:-50% 0;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30}
+#stickerPanel{display:none}
+body.stickers #stickerOpen{display:none}
+body.stickers[data-step=edit] #studio{padding-bottom:48vh}
+body.stickers #strip{max-height:calc(100svh - 44vh - 16px)}
+body.stickers #stickerPanel{display:block;position:fixed;left:0;right:0;bottom:0;max-height:44vh;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -10px 30px #0003;padding:8px 14px calc(12px + env(safe-area-inset-bottom));z-index:31}
+.trayHead{display:flex;justify-content:space-between;align-items:center}.trayHead h2{margin:4px 0}#stickerDone{display:block}
+#stickerList{display:flex!important;overflow-x:auto;gap:8px;padding:4px 0}#stickerList button{flex:0 0 76px;height:76px}#stickerList button[hidden]{display:none}
+#stickerTools p,#stickerTools label{display:none}#stickerTools .chips{margin:8px 0 0}
+}
+header{gap:10px}#langSwitch{display:flex;margin-left:auto;border:1px solid #1c212720;border-radius:999px;background:#fff;padding:2px;order:5}
+header #langSwitch button{font:600 .72rem Figtree,system-ui,sans-serif;min-height:30px;padding:4px 9px;border:0;border-radius:999px;color:#56616d;gap:0}
+header #langSwitch button[aria-pressed=true]{background:#1c2127;color:#fff}
+header>:has(#menuToggle),#accountMenu{order:6}
+#closeMenu{width:44px;height:44px;padding:0;font-size:1.6rem;line-height:1;align-self:flex-end;margin-left:auto;display:block}
+html[lang^=pt] #legalNotice{display:none}
+html[lang=en] body:not(.admin) [data-soon] .lockFrame::after,html[lang=en] body:not(.admin) .shopPreview[data-soon]::after{content:"SOON"}
+html[lang=es] body:not(.admin) [data-soon] .lockFrame::after,html[lang=es] body:not(.admin) .shopPreview[data-soon]::after{content:"PRONTO"}
 </style>
 </head>
 <body data-step="home">
-<header><button id="home" type="button" aria-label="Sua Cabine, início"><img src="assets/img/4316058da5.png" alt=""></button><ol><li data-s="camera">Fotografar</li><li data-s="edit">Personalizar</li><li data-s="export">Baixar</li></ol><div id="accountMenu"><button id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button></div></header>
+<header><button id="home" type="button" aria-label="Sua Cabine, início"><img src="assets/img/4316058da5.png" alt=""></button><ol><li data-s="camera">Fotografar</li><li data-s="edit">Personalizar</li><li data-s="export">Baixar</li></ol><div id="accountMenu"><button id="menuToggle" type="button" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button></div><div id="langSwitch" role="group" aria-label="Idioma / Language"><button type="button" data-lang="pt" aria-label="Português">PT</button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="es" aria-label="Español">ES</button></div></header>
 <p id="message" role="alert" hidden></p>
 <main>
 
@@ -178,12 +203,12 @@ body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[dat
       <label>Data de nascimento<input type="date" id="birthSignup" required></label>
       <label class="accept" id="guardianBoxSignup" hidden><input type="checkbox" id="guardianSignup"><span>Sou menor de 18 anos e meu pai, mãe ou responsável está comigo e autoriza o cadastro.</span></label>
       <label class="accept"><input type="checkbox" id="acceptSignup" required><span>Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span></label><p class="small">Pais e responsáveis: leiam a <a href="#privacidade">parte sobre menores</a>.</p>
-      <button class="primary" type="submit">Create Account</button>
+      <button class="primary" type="submit">Criar conta</button>
     </form>
     <form id="signinForm" class="authForm" hidden>
       <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
       <label>Senha<input name="password" type="password" autocomplete="current-password" required></label>
-      <button class="primary" type="submit">Sign In</button>
+      <button class="primary" type="submit">Entrar</button>
     </form>
     <form id="resetForm" class="authForm" hidden>
       <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
@@ -194,7 +219,7 @@ body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[dat
       <button type="button" id="googleBtn">Entrar com o Google</button>
     </div>
     <div class="authLinks">
-      <button type="button" id="showSignin">Already have an account? Sign in</button>
+      <button type="button" id="showSignin">Já tem uma conta? Entrar</button>
       <button type="button" id="showSignup" hidden>Voltar ao cadastro</button>
       <button type="button" id="showReset">Esqueci minha senha</button>
     </div>
@@ -224,15 +249,16 @@ body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[dat
 
 <section data-screen="studio" id="studio" hidden>
   <aside class="edit"><h2>Estampa</h2><div id="cats" class="chips"></div><p id="empty" class="small" hidden>Em breve: ainda não há temas nesta categoria.</p><div id="templates"></div><label>Posição da estampa<input type="range" id="artx" min="0" max="100"></label></aside>
-  <div class="stage"><canvas id="strip" role="img" aria-label="Pré-visualização da cartela"></canvas><p class="edit small">Arraste uma foto para enquadrar</p></div>
+  <div class="stage"><canvas id="strip" role="img" aria-label="Pré-visualização da cartela"></canvas><div id="selBox" hidden><button type="button" id="selDelete" aria-label="Remover adesivo">×</button><span id="selHandle" role="slider" aria-label="Redimensionar e girar">⤡</span></div><p class="edit small">Arraste para mover. Com um adesivo selecionado, use dois dedos para aumentar e girar.</p></div>
   <aside>
     <div class="edit">
       <h2>Fotografia</h2><div id="photos" class="chips"></div>
       <h2>Filtro</h2><div id="filters" class="chips"></div>
       <button id="all" type="button">Aplicar filtro às quatro</button>
       <h2>Ajustes</h2><div id="sliders"></div>
-      <h2>Adesivos</h2><div id="stickerCats" class="chips"></div><div id="stickerList"></div>
-      <div id="stickerTools" hidden><p class="small">Arraste o adesivo na cartela.</p><label>Tamanho<input type="range" id="stickerSize" min="50" max="480"></label><label>Girar<input type="range" id="stickerAngle" min="-180" max="180"></label><button type="button" id="stickerRemove">Remover adesivo</button></div>
+      <button type="button" id="stickerOpen" class="primary">+ Adesivos</button>
+      <div id="stickerPanel"><div class="trayHead"><h2>Adesivos</h2><button type="button" id="stickerDone">Pronto</button></div><div id="stickerCats" class="chips"></div><div id="stickerList"></div>
+      <div id="stickerTools" hidden><p class="small">Ajuste direto na cartela ou pelos controles abaixo.</p><label>Tamanho<input type="range" id="stickerSize" min="50" max="480"></label><label>Girar<input type="range" id="stickerAngle" min="-180" max="180"></label><div class="chips"><button type="button" id="stickerCopy">Duplicar</button><button type="button" id="stickerFront">Para frente</button><button type="button" id="stickerRemove">Remover</button></div></div></div>
       <div class="bar"><button id="reset" type="button">Restaurar foto</button><button id="finish" type="button" class="primary">Finalizar</button></div>
     </div>
     <div class="export">
@@ -276,14 +302,14 @@ body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[dat
     <hr style="border:0;border-top:1px solid #1c21271a;margin:24px 0">
     <button type="button" data-plan>Minha assinatura</button>
     <form id="deleteForm" class="accountForm"><h2>Excluir minha conta</h2><p class="small">Apaga a conta e todas as fotos salvas. Não dá para desfazer.</p><label>Digite EXCLUIR para confirmar<input name="confirm" required pattern="EXCLUIR" autocomplete="off"></label><button type="submit" class="danger">Excluir minha conta</button><p id="deleteStatus" role="alert"></p></form>
-    <button id="signOut" class="navSignout" type="button" style="margin-top:24px">Sign Out</button>
+    <button id="signOut" class="navSignout" type="button" style="margin-top:24px">Sair da conta</button>
   </div>
 </section>
 
 <section data-screen="consent" hidden><form id="consentForm" class="doc"><h2>Antes de continuar</h2><p>Para usar a sua conta, confirme que leu os documentos.</p><label>Data de nascimento<input type="date" id="birthConsent" required></label>
       <label class="accept" id="guardianBoxConsent" hidden><input type="checkbox" id="guardianConsent"><span>Sou menor de 18 anos e meu pai, mãe ou responsável está comigo e autoriza o cadastro.</span></label>
       <label class="accept"><input type="checkbox" id="acceptConsent" required><span>Li e aceito os <a href="#termos">Termos de Uso</a> e a <a href="#privacidade">Política de Privacidade</a>.</span></label><button type="submit" class="primary">Continuar</button> <button type="button" id="consentOut">Sair</button><p id="consentStatus" role="alert"></p></form></section>
-<section data-screen="legal" hidden><article class="doc"><button type="button" id="legalBack">← Voltar</button><div id="legalBody"></div></article></section>
+<section data-screen="legal" hidden><article class="doc"><button type="button" id="legalBack">← Voltar</button><p id="legalNotice" class="small">Este documento está disponível somente em português.</p><div id="legalBody" lang="pt-BR"></div></article></section>
 <section data-screen="admin" id="adminScreen" hidden><div class="doc"><h2>Cortesias Premium</h2>
 <form id="grantForm"><label>E-mail da conta<input id="grantEmail" type="email" list="grantUsers" autocomplete="off" required></label><datalist id="grantUsers"></datalist>
 <label>Duração<select id="grantDays"><option value="7">7 dias</option><option value="30">30 dias</option><option value="90">90 dias</option><option value="180">180 dias</option><option value="">Vitalício</option></select></label>
@@ -296,7 +322,7 @@ body:not(.admin) [data-soon] .lockFrame::after,body:not(.admin) .shopPreview[dat
 <p id="planStatus" role="status"></p><div class="bar"><button type="button" id="planRefresh">Já paguei</button><button type="button" id="planCancel" hidden>Cancelar assinatura</button><button type="button" id="planClose">Fechar</button></div></dialog>
 <dialog id="retentionDialog" aria-labelledby="retentionTitle"><h2 id="retentionTitle">Suas fotos têm prazo de armazenamento!</h2><p>Suas fotos ficam disponíveis na SUA CABINE por até 7 dias após serem salvas.</p><p>Para guardar suas lembranças, baixe as imagens e salve-as na galeria do seu celular ou computador.</p><p>Após esse período, elas serão excluídas automaticamente dos nossos servidores.</p><form method="dialog"><button value="ok" class="primary">Entendi</button></form></dialog>
 <dialog id="viewer" aria-label="Visualizar cartela"><div class="viewerBar"><button type="button" data-zoom="-1" aria-label="Diminuir zoom">−</button><output id="zoomValue">100%</output><button type="button" data-zoom="1" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="0">Ajustar</button><a id="viewerDownload">Baixar</a><button type="button" id="viewerClose">Fechar</button></div><div id="viewerStage"><img id="viewerImg" alt="" draggable="false"></div></dialog>
-<div id="navShade"></div><aside id="sideNav" aria-label="Menu principal"><p class="sign">SUA CABINE</p><button id="closeMenu" type="button" aria-label="Fechar menu">Fechar ×</button><nav><button type="button" data-nav="home">FOTOGRAFAR</button><button type="button" data-nav="photos">MINHAS FOTOS</button><button type="button" data-nav="store">LOJA DE TEMAS</button><button type="button" data-nav="account">MINHA CONTA</button></nav></aside>
+<div id="navShade"></div><aside id="sideNav" aria-label="Menu principal"><p class="sign">SUA CABINE</p><button id="closeMenu" type="button" aria-label="Fechar menu">×</button><nav><button type="button" data-nav="home">FOTOGRAFAR</button><button type="button" data-nav="photos">MINHAS FOTOS</button><button type="button" data-nav="store">LOJA DE TEMAS</button><button type="button" data-nav="account">MINHA CONTA</button></nav></aside>
 <script>
 window.Outframe = { themes: {}, registerTheme(t) { this.themes[t.id] = t; } };
 </script>
@@ -541,6 +567,7 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
       requestAnimationFrame(() => {
         if (id !== drawId) return;
         composer.render($('strip'), template, art, photos, settings);
+        composer.onDraw?.();
         message('');
         if (printOnNextDraw) {
           printOnNextDraw = false;
@@ -634,34 +661,102 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
   $('stickerSize').oninput = e => { sticker.size = +e.target.value; draw(); };
   $('stickerAngle').oninput = e => { sticker.angle = +e.target.value; draw(); };
   $('stickerRemove').onclick = () => { composer.stickers = composer.stickers.filter(k => k !== sticker); pickSticker(null); draw(); };
-  const point = e => { const r = $('strip').getBoundingClientRect(), k = template.width / r.width;
+  const unit = () => template.width / $('strip').getBoundingClientRect().width;
+  const point = e => { const r = $('strip').getBoundingClientRect(), k = unit();
     return { x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }; };
-  $('strip').onpointerdown = e => {
-    if ($('studio').dataset.mode !== 'edit') return;
-    const p = point(e);
-    const hit = [...composer.stickers].reverse().find(k => Math.hypot(p.x - k.x, p.y - k.y) < k.size / 2);
-    if (hit) { pickSticker(hit); drag = { ...p, sticker: hit }; $('strip').setPointerCapture(e.pointerId); return; }
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const dims = k => { const ratio = k.image.height / k.image.width, w = ratio > 1 ? k.size / ratio : k.size; return { w, h: w * ratio }; };
+  const hitTest = p => [...composer.stickers].reverse().find(k => {
+    const t = -k.angle * Math.PI / 180, dx = p.x - k.x, dy = p.y - k.y, d = dims(k), min = 22 * unit();
+    return Math.abs(dx * Math.cos(t) - dy * Math.sin(t)) <= Math.max(d.w / 2, min) && Math.abs(dx * Math.sin(t) + dy * Math.cos(t)) <= Math.max(d.h / 2, min);
+  });
+  // Moldura com os controles por cima do adesivo (não entra na imagem exportada)
+  function placeBox() {
+    const box = $('selBox'), c = $('strip');
+    box.hidden = !sticker || $('studio').dataset.mode !== 'edit' || !composer.stickers.includes(sticker);
+    if (box.hidden) return;
+    const s = c.clientWidth / template.width, d = dims(sticker);
+    Object.assign(box.style, { left: c.offsetLeft + sticker.x * s + 'px', top: c.offsetTop + sticker.y * s + 'px',
+      width: Math.max(44, d.w * s) + 'px', height: Math.max(44, d.h * s) + 'px', rotate: sticker.angle + 'deg' });
+  }
+  composer.onDraw = placeBox;
+  addEventListener('resize', placeBox);
+  const select = k => { pickSticker(k); placeBox(); };
+  // centro, distância e ângulo entre dois pontos da tela
+  const between = (a, b) => ({ d: Math.hypot(b.x - a.x, b.y - a.y), a: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI });
+  function transform(from, to) {
+    let angle = ((from.angle + to.a - from.a) % 360 + 540) % 360 - 180;
+    if (Math.abs(angle) < 4) angle = 0;
+    sticker.size = Math.round(clamp(from.size * to.d / Math.max(1, from.d), 50, 480));
+    sticker.angle = Math.round(angle);
+    pickSticker(sticker); draw(); placeBox();
+  }
+  const fingers = new Map();
+  let pending = null;
+  function startPhoto(p) {
     const i = template.slots.findIndex(s => p.x >= s.x && p.x <= s.x + s.w && p.y >= s.y && p.y <= s.y + s.h);
     if (i < 0) return;
-    selected = i; sync(); drag = p; $('strip').setPointerCapture(e.pointerId);
+    selected = i; sync(); drag = p;
+  }
+  let pinch = null;
+  const xy = e => ({ x: e.clientX, y: e.clientY });
+  const capture = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch {} };
+  $('strip').onpointerdown = e => {
+    if ($('studio').dataset.mode !== 'edit') return;
+    fingers.set(e.pointerId, xy(e)); capture($('strip'), e);
+    if (fingers.size === 2 && sticker) { pending = null; pinch = { ...between(...fingers.values()), size: sticker.size, angle: sticker.angle }; drag = null; return; }
+    if (fingers.size > 1) return;
+    const p = point(e), hit = hitTest(p);
+    if (hit) { select(hit); drag = { ...p, sticker: hit }; return; }
+    // com adesivo selecionado, espera: pode ser o primeiro dedo de uma pinça
+    if (sticker) { pending = { p, ...xy(e) }; return; }
+    startPhoto(p);
   };
   $('strip').onpointermove = e => {
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, xy(e));
+    if (pending && Math.hypot(e.clientX - pending.x, e.clientY - pending.y) > 8) { const from = pending.p; pending = null; select(null); startPhoto(from); }
+    if (pinch) { if (fingers.size > 1) transform(pinch, between(...fingers.values())); return; }
     if (!drag) return;
     if (drag.sticker) {
       const at = point(e), k = drag.sticker;
-      k.x = Math.max(0, Math.min(template.width, k.x + at.x - drag.x));
-      k.y = Math.max(0, Math.min(template.height, k.y + at.y - drag.y));
-      drag = { ...at, sticker: k }; draw(); return;
+      k.x = clamp(k.x + at.x - drag.x, 0, template.width);
+      k.y = clamp(k.y + at.y - drag.y, 0, template.height);
+      drag = { ...at, sticker: k }; draw(); placeBox(); return;
     }
     const p = point(e), s = settings[selected], slot = template.slots[selected], img = photos[selected];
     const k = Math.max(slot.w / img.width, slot.h / img.height) * (1 + s.zoom / 100);
     for (const [axis, size, side] of [['x', 'width', 'w'], ['y', 'height', 'h']]) {
       const room = (img[size] * k - slot[side]) / 2;
-      if (room > 1) s[axis] = Math.round(Math.max(-100, Math.min(100, s[axis] - (p[axis] - drag[axis]) / room * 100)));
+      if (room > 1) s[axis] = Math.round(clamp(s[axis] - (p[axis] - drag[axis]) / room * 100, -100, 100));
     }
     drag = p; change();
   };
-  $('strip').onpointerup = $('strip').onpointercancel = () => drag = null;
+  $('strip').onpointerup = $('strip').onpointercancel = e => {
+    fingers.delete(e.pointerId); drag = null;
+    if (pending) { const from = pending.p; pending = null; select(null); startPhoto(from); drag = null; }
+    if (fingers.size < 2) pinch = null;
+  };
+  // alça de tamanho e giro
+  let grip = null;
+  const fromCenter = e => { const r = $('selBox').getBoundingClientRect(); return between({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, xy(e)); };
+  $('selHandle').onpointerdown = e => { e.preventDefault(); capture($('selHandle'), e); grip = { ...fromCenter(e), size: sticker.size, angle: sticker.angle }; };
+  $('selHandle').onpointermove = e => { if (grip) transform(grip, fromCenter(e)); };
+  $('selHandle').onpointerup = $('selHandle').onpointercancel = () => grip = null;
+  $('selDelete').onclick = () => { $('stickerRemove').click(); placeBox(); };
+  $('stickerCopy').onclick = () => {
+    const copy = { ...sticker, x: clamp(sticker.x + 40, 0, template.width), y: clamp(sticker.y - 40, 0, template.height) };
+    composer.stickers.push(copy); select(copy); draw();
+  };
+  $('stickerFront').onclick = () => { composer.stickers = [...composer.stickers.filter(k => k !== sticker), sticker]; draw(); };
+  const tray = open => {
+    document.body.classList.toggle('stickers', open);
+    if (open) document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    else select(null);
+  };
+  $('stickerOpen').onclick = () => tray(true);
+  $('stickerDone').onclick = () => tray(false);
+  $('finish').addEventListener('click', () => { document.body.classList.remove('stickers'); $('selBox').hidden = true; });
   document.querySelectorAll('.strip').forEach(el => el.style.backgroundImage = `url(${THUMB[el.dataset.art]})`);
 
   function download(type, ext) {
@@ -684,7 +779,7 @@ Outframe.logosReady = Promise.all(Object.entries({ white: 'assets/img/88cd2f6186
   $('shoot').onclick = shoot;
   $('retake').onclick = $('retake2').onclick = () => openCamera();
   $('home').onclick = () => { session++; camera.stop(); message(''); show('home'); };
-  $('continue').onclick = () => { composer.stickers = []; pickSticker(null); settings = photos.map(() => editor.defaults()); selected = 0; printOnNextDraw = true; show('studio'); mode('edit'); change(); };
+  $('continue').onclick = () => { composer.stickers = []; pickSticker(null); document.body.classList.remove('stickers'); settings = photos.map(() => editor.defaults()); selected = 0; printOnNextDraw = true; show('studio'); mode('edit'); change(); };
   $('reset').onclick = () => { settings[selected] = editor.defaults(); change(); };
   $('all').onclick = () => { settings.forEach(s => s.filter = settings[selected].filter); change(); };
   $('finish').onclick = () => mode('export');
@@ -736,7 +831,7 @@ let profile = null;
 let activeView = 'auth';
 
 let pendingConsent = false, wanted = 'home';
-const LEGAL = { version: '2026-12-24-2', responsible: 'Fabio Maello Rodrigues Peres', contact: 'maellodesign@gmail.com' };
+const LEGAL = { version: '2026-12-24-3', responsible: 'Fabio Maello Rodrigues Peres', contact: 'maellodesign@gmail.com' };
 // Usa a tabela legal_acceptances; enquanto ela não existir, usa os dados da conta
 function ageFrom(date) {
   const birth = new Date(date + 'T00:00:00'), now = new Date();
@@ -1052,31 +1147,11 @@ const who = LEGAL.responsible;
 const contact = LEGAL.contact;
 const s = (title, ...items) => `<h2>${title}</h2>` + (items.length > 1 ? `<ul>${items.map(i => `<li>${i}</li>`).join('')}</ul>` : `<p>${items[0]}</p>`);
 const DOCS = {
-  privacidade: ['Política de Privacidade',
-    s('Quem é responsável', `A Sua Cabine é operada por ${who}. Contato: ${contact}.`),
-    s('Dados que tratamos', 'Nome, sobrenome, e-mail, data de nascimento e data de cadastro.', 'Na entrada por e-mail, a senha é tratada pelo serviço de autenticação do Supabase; a Sua Cabine não a grava em tabelas próprias.', 'Na entrada com Google, recebemos os dados básicos da conta, como nome, e-mail e, quando fornecida, a imagem de perfil.', 'As cartelas que você escolher salvar.', 'Registro da versão dos documentos aceita e quando.', 'Dados técnicos, como endereço IP, podem ser registrados pelos fornecedores de infraestrutura.'),
-    s('Fotografias', 'A câmera e a edição funcionam no seu aparelho. Uma cartela só é enviada quando você escolhe salvá-la na conta. Ela fica em um armazenamento privado, acessível pela sua conta; quem administra a infraestrutura tem acesso técnico. Não publicamos suas fotos nem as usamos em publicidade ou para treinar inteligência artificial.'),
-    s('Para que usamos e com que base', 'Criar e proteger a conta e guardar as cartelas que você pede: execução do serviço (art. 7º, V, da LGPD).', 'Cumprir obrigações legais, quando houver.'),
-    s('Proteção', 'Conexão criptografada (HTTPS), armazenamento privado e regras que limitam cada usuário aos próprios dados. Nenhum sistema é totalmente livre de riscos.'),
-    s('Fornecedores', 'Supabase: autenticação, banco de dados e fotos, com o projeto na região de São Paulo.', 'Google: login com Google e fontes do site.', 'GitHub Pages: hospedagem do site.', 'jsDelivr: entrega de uma biblioteca do site.', 'Asaas: se você assinar, recebe nome, e-mail e CPF ou CNPJ para processar o pagamento. Os dados de cartão são informados direto a ele.', 'Alguns deles podem tratar dados fora do Brasil.'),
-    s('Retenção e exclusão', 'Você pode excluir cada cartela salva em Minhas Fotos.', `Em Minha Conta, o botão Excluir minha conta apaga a conta e todas as fotos salvas nela.`, 'As cartelas salvas em Minhas Fotos ficam armazenadas temporariamente por até 7 dias, contados do momento em que são salvas. Depois, o arquivo e o registro são excluídos automaticamente, e a plataforma não consegue recuperá-los.', 'Baixe e guarde suas imagens antes do vencimento. Você também pode excluí-las antes do prazo.', 'Os dados da conta são mantidos até você excluí-la.'),
-    s('Seus direitos (LGPD)', `Você pode pedir confirmação e acesso, correção, anonimização, bloqueio ou eliminação, portabilidade, informações sobre compartilhamento e revogação de consentimento, pelo contato: ${contact}. Nome e sobrenome podem ser corrigidos em Minha Conta. Também é possível reclamar à ANPD.`),
-    s('Crianças e adolescentes', 'A plataforma pode ser usada por menores, e o melhor interesse deles vem primeiro (art. 14 da LGPD e ECA Digital, Lei 15.211/2025).', 'Para crianças (menores de 12 anos), o tratamento que depende de consentimento exige autorização específica e destacada de um dos pais ou responsável.', 'Pais e responsáveis: acompanhem o uso, só fotografem ou salvem imagens de menores com autorização e peçam informações, correção ou exclusão pelo contato acima.', 'Para saber a idade, pedimos a data de nascimento na criação da conta (ou no primeiro acesso, para quem entra com Google ou já tinha conta). Ela serve para identificar menores e aplicar os cuidados desta seção, não para publicidade.',
-      'Menores de 18 anos precisam declarar que o pai, a mãe ou o responsável está presente e autoriza o cadastro.',
-      'A data e a autorização são declaradas por quem se cadastra; não conferimos documentos. Se soubermos de um cadastro de menor sem autorização, a conta e as fotos podem ser excluídas. O responsável pode pedir isso pelo contato acima.')],
-  termos: ['Termos de Uso',
-    s('Sobre o serviço', `A Sua Cabine, operada por ${who}, é uma cabine de fotos digital no navegador.`),
-    s('Conta', 'Informe dados verdadeiros e proteja sua senha.', 'Menores de 18 anos devem usar com o conhecimento e a participação do responsável.'),
-    s('Armazenamento temporário', 'Cada foto salva fica disponível por até 7 dias, contados do salvamento. Cabe a você baixá-la e guardá-la antes disso.', 'Após o prazo, a foto e seu registro são excluídos automaticamente, sem possibilidade de recuperação. Você pode excluí-la antes.'),
-    s('Suas fotos', 'As fotos continuam sendo suas. Você autoriza apenas o armazenamento necessário para mostrá-las a você quando as salvar.', 'Fotografe outras pessoas somente com permissão e, no caso de menores, com a do responsável.'),
-    s('Uso proibido', 'Conteúdo ilegal, ofensivo, íntimo sem consentimento ou que explore ou exponha crianças e adolescentes.', 'Invadir contas, burlar a segurança ou sobrecarregar o serviço.'),
-    s('Temas e propriedade intelectual', 'Temas, molduras, marca e código podem ser usados para criar suas cartelas, não para revenda ou redistribuição. Direitos de terceiros pertencem aos respectivos titulares.'),
-    s('Suspensão e encerramento', `Contas que violem estes termos podem ser suspensas ou encerradas. Você pode pedir o encerramento pelo contato. Se discordar de uma suspensão, fale conosco pelo contato abaixo.`),
-    s('Disponibilidade e responsabilidades', 'O serviço depende de internet, navegador e fornecedores, e pode ficar indisponível ou mudar. Baixe uma cópia das cartelas importantes. Nada aqui afasta direitos previstos na lei, inclusive no Código de Defesa do Consumidor.'),
-    s('Atendimento', contact)],
+  privacidade: ['Política de Privacidade', "<h2>1. Quem é responsável</h2><p>A Sua Cabine é operada por Fabio Maello Rodrigues Peres.</p><p>Contato: maellodesign@gmail.com.</p><h2>2. Dados que tratamos</h2><p>Podemos tratar os seguintes dados:</p><ul><li>Nome, sobrenome, e-mail, data de nascimento e data de cadastro.</li><li>Na entrada por e-mail, a senha é processada pelo serviço de autenticação do Supabase. A Sua Cabine não armazena senhas em suas próprias tabelas.</li><li>Na entrada com Google, recebemos dados básicos da conta, como nome, e-mail e, quando fornecida, imagem de perfil.</li><li>Fotografias e cartelas que você escolher salvar.</li><li>Registro da versão dos documentos legais aceitos e da data de aceitação.</li><li>Informações relacionadas à assinatura Premium, como situação da assinatura, datas de pagamento e cancelamento.</li><li>Dados técnicos e de segurança, como endereço IP e registros de acesso, que podem ser tratados pelos fornecedores de infraestrutura.</li></ul><p>Quando você realiza uma assinatura, o Asaas poderá receber informações necessárias ao processamento do pagamento, incluindo nome, e-mail e CPF ou CNPJ do pagador.</p><h2>3. Fotografias</h2><p>A câmera e os recursos de edição funcionam no seu próprio aparelho.</p><p>Uma cartela só é enviada aos nossos servidores quando você escolhe salvá-la na sua conta.</p><p>As fotografias ficam em armazenamento privado, com acesso limitado à respectiva conta. O responsável pela plataforma e os fornecedores de infraestrutura podem ter acesso técnico necessário à manutenção e segurança do serviço.</p><p>Não publicamos suas fotografias, não as utilizamos em publicidade e não as utilizamos para treinar sistemas de inteligência artificial.</p><h2>4. Para que utilizamos os dados</h2><p>Utilizamos os dados para:</p><ul><li>Criar, autenticar e proteger sua conta.</li><li>Disponibilizar os recursos da plataforma.</li><li>Armazenar e apresentar as fotografias que você escolher salvar.</li><li>Processar assinaturas, pagamentos e cancelamentos.</li><li>Controlar o acesso aos recursos gratuitos e Premium.</li><li>Cumprir obrigações legais e regulatórias aplicáveis.</li><li>Prevenir fraudes e proteger a plataforma.</li></ul><p>As bases legais aplicáveis incluem execução de contrato, cumprimento de obrigação legal ou regulatória, consentimento quando necessário e legítimo interesse, observados os requisitos da LGPD.</p><h2>5. Cookies e tecnologias semelhantes</h2><p>A plataforma não utiliza ferramentas de publicidade comportamental nem serviços de rastreamento publicitário.</p><p>Podem ser utilizadas tecnologias essenciais de sessão, autenticação, segurança e funcionamento da conta, inclusive aquelas disponibilizadas pelos fornecedores de infraestrutura.</p><p>Não utilizamos essas tecnologias para comercializar informações pessoais ou criar perfis publicitários dos usuários.</p><h2>6. Proteção das informações</h2><p>Adotamos medidas técnicas de proteção, incluindo:</p><ul><li>Conexão criptografada por HTTPS.</li><li>Armazenamento privado das fotografias.</li><li>Regras de acesso que limitam cada usuário aos próprios dados.</li><li>Proteção das credenciais e dos serviços de autenticação.</li><li>Controle de acesso às funcionalidades administrativas.</li></ul><p>Apesar dessas medidas, nenhum sistema é totalmente livre de riscos.</p><h2>7. Fornecedores e compartilhamento</h2><p>Para disponibilizar a Sua Cabine, utilizamos fornecedores especializados:</p><ul><li>Supabase: autenticação, banco de dados e armazenamento das fotografias. O projeto está configurado na região de São Paulo.</li><li>Google: autenticação por meio da conta Google e recursos necessários ao funcionamento do site.</li><li>Cloudflare e GitHub Pages: hospedagem e entrega do site.</li><li>jsDelivr: distribuição de uma biblioteca utilizada pela plataforma.</li><li>Asaas: processamento de pagamentos e assinaturas Premium.</li></ul><p>Esses fornecedores podem tratar dados pessoais conforme suas próprias políticas e as finalidades necessárias à prestação dos serviços contratados.</p><p>Quando você realiza uma assinatura, os dados necessários ao processamento do pagamento são compartilhados com o Asaas. Os dados do cartão são informados diretamente ao ambiente de pagamento do fornecedor.</p><p>Alguns fornecedores podem realizar operações de tratamento de dados fora do Brasil, observadas as regras aplicáveis à transferência internacional de dados.</p><h2>8. Retenção e exclusão</h2><h3>Fotografias</h3><p>As cartelas salvas em Minhas Fotos ficam armazenadas temporariamente por até 7 dias, contados a partir do momento em que são salvas.</p><p>Após esse período, o sistema realiza a exclusão automática do arquivo no armazenamento e do respectivo registro no banco de dados.</p><p>Depois da exclusão, a plataforma não consegue recuperar essas fotografias.</p><p>Você também pode excluir suas cartelas manualmente antes do vencimento.</p><p>Recomendamos baixar e guardar suas imagens antes do término do prazo de armazenamento.</p><h3>Conta</h3><p>Em Minha Conta, você pode solicitar a exclusão da sua conta e das fotografias associadas.</p><p>Os dados pessoais são excluídos quando deixam de ser necessários, ressalvadas as hipóteses de conservação permitidas ou exigidas pela legislação, como obrigações legais, regulatórias e exercício regular de direitos.</p><h2>9. Seus direitos conforme a LGPD</h2><p>Você pode solicitar:</p><ul><li>Confirmação da existência de tratamento.</li><li>Acesso aos seus dados.</li><li>Correção de informações incompletas ou desatualizadas.</li><li>Anonimização, bloqueio ou eliminação, quando aplicável.</li><li>Portabilidade, observadas as condições legais.</li><li>Informações sobre compartilhamento de dados.</li><li>Revogação de consentimento, quando essa for a base legal utilizada.</li></ul><p>As solicitações podem ser encaminhadas para: maellodesign@gmail.com</p><p>Nome e sobrenome também podem ser corrigidos diretamente em Minha Conta.</p><p>Você também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p><h2>10. Crianças e adolescentes</h2><p>A Sua Cabine pode ser utilizada por menores de idade, desde que sejam observadas as medidas de proteção e autorização aplicáveis.</p><p>O tratamento de dados de crianças e adolescentes deve observar seu melhor interesse, conforme a LGPD, o Estatuto da Criança e do Adolescente e a legislação aplicável ao ambiente digital.</p><p>Para crianças, o tratamento de dados pessoais baseado em consentimento deverá observar as exigências legais de autorização específica e destacada de pelo menos um dos pais ou responsável legal.</p><p>Menores de 18 anos devem declarar, no cadastro, que possuem autorização e acompanhamento do pai, da mãe ou do responsável legal.</p><p>A data de nascimento é solicitada para identificar a faixa etária e aplicar os cuidados correspondentes, não sendo utilizada para publicidade.</p><p>A autorização é declarada no cadastro, mas a plataforma não realiza, atualmente, verificação documental da identidade do responsável.</p><p>Pais e responsáveis devem acompanhar o uso da plataforma e garantir que fotografias de menores sejam realizadas e armazenadas com as autorizações necessárias.</p><p>Caso seja identificado um cadastro realizado sem a autorização exigida, o responsável poderá solicitar informações e providências pelo contato indicado nesta política.</p><h2>11. Atualizações desta política</h2><p>Esta Política de Privacidade poderá ser atualizada para refletir mudanças na plataforma, nos serviços utilizados ou nas exigências legais.</p><p>A versão vigente estará disponível dentro da Sua Cabine, acompanhada da respectiva data de atualização.</p>"],
+  termos: ['Termos de Uso', "<h2>1. Sobre o serviço</h2><p>A Sua Cabine, operada por Fabio Maello Rodrigues Peres, é uma plataforma de cabine fotográfica digital acessível pelo navegador.</p><p>A plataforma permite criar, editar, personalizar e salvar cartelas fotográficas, além de oferecer recursos gratuitos e funcionalidades adicionais por meio da assinatura Premium.</p><p>Ao criar uma conta ou utilizar a plataforma, você declara que leu e aceita estes Termos de Uso e a Política de Privacidade.</p><h2>2. Conta e acesso</h2><ul><li>Informe dados verdadeiros e mantenha suas informações atualizadas.</li><li>Proteja suas credenciais de acesso e não compartilhe sua senha.</li><li>Você é responsável pelas atividades realizadas em sua conta, ressalvadas as hipóteses previstas em lei.</li><li>Menores de 18 anos devem utilizar a plataforma com conhecimento, autorização e participação do responsável legal.</li><li>A contratação da assinatura Premium é permitida somente a pessoas maiores de 18 anos.</li></ul><h2>3. Armazenamento temporário</h2><p>As fotografias salvas em Minhas Fotos ficam disponíveis por até 7 dias, contados a partir do momento em que são salvas.</p><p>Após esse período:</p><ul><li>O arquivo da fotografia é excluído automaticamente do armazenamento.</li><li>O respectivo registro é removido do banco de dados.</li><li>A fotografia não poderá ser recuperada pela plataforma.</li></ul><p>Você pode excluir suas fotografias manualmente antes do vencimento.</p><p>É sua responsabilidade baixar e guardar uma cópia das imagens que deseja conservar.</p><p>O prazo de armazenamento das fotografias não representa o prazo de conservação dos dados da conta ou dos registros necessários ao cumprimento de obrigações legais.</p><h2>4. Suas fotografias e conteúdos</h2><p>As fotografias criadas e enviadas por você continuam sendo suas, respeitados os direitos de terceiros.</p><p>Ao salvar uma cartela, você autoriza a Sua Cabine a armazená-la e processá-la exclusivamente na medida necessária para disponibilizá-la em sua conta.</p><p>Você declara possuir autorização para fotografar e armazenar imagens de outras pessoas.</p><p>No caso de crianças e adolescentes, devem ser observadas as autorizações e proteções previstas na legislação.</p><p>A plataforma não adquire a propriedade das fotografias salvas pelos usuários.</p><h2>5. Uso proibido</h2><p>É proibido utilizar a Sua Cabine para:</p><ul><li>Criar, armazenar ou compartilhar conteúdo ilegal.</li><li>Produzir ou divulgar imagens íntimas sem consentimento.</li><li>Explorar, expor ou colocar crianças e adolescentes em situações de risco.</li><li>Invadir contas ou acessar informações de outros usuários.</li><li>Burlar mecanismos de segurança ou autenticação.</li><li>Sobrecarregar, danificar ou interferir no funcionamento da plataforma.</li><li>Violar direitos autorais, marcas ou outros direitos de terceiros.</li></ul><h2>6. Temas e propriedade intelectual</h2><p>Os temas, molduras, adesivos, elementos gráficos, marca, identidade visual e código da Sua Cabine são protegidos pelos direitos de propriedade intelectual aplicáveis.</p><p>A utilização desses recursos é permitida dentro das funcionalidades disponibilizadas pela plataforma.</p><p>Não é permitido revendê-los, copiá-los, redistribuí-los ou explorá-los comercialmente de maneira independente, sem autorização dos respectivos titulares.</p><p>Os direitos sobre materiais de terceiros permanecem pertencendo aos seus respectivos titulares.</p><h2>7. Versão gratuita e assinatura Premium</h2><p>A Sua Cabine oferece funcionalidades gratuitas e recursos adicionais disponibilizados por meio da assinatura Premium.</p><p>Os recursos, condições, preço e periodicidade da assinatura serão apresentados na plataforma antes da contratação.</p><p>A assinatura Premium concede acesso aos recursos correspondentes durante o período contratado e enquanto as condições de pagamento e utilização estiverem regulares.</p><p>A disponibilidade de determinados temas, molduras, adesivos e funcionalidades poderá variar conforme o plano contratado.</p><h2>8. Pagamentos e renovação</h2><p>Os pagamentos da assinatura Premium são processados pelo Asaas ou por outro meio de pagamento oficialmente disponibilizado pela plataforma.</p><p>Ao contratar uma assinatura recorrente, você autoriza as cobranças correspondentes às condições apresentadas no momento da contratação.</p><p>O valor, a periodicidade, os meios de pagamento e as condições aplicáveis deverão ser informados antes da confirmação da compra.</p><p>A confirmação do pagamento pelo intermediador é utilizada para liberar o acesso aos recursos Premium.</p><p>A ausência de confirmação, o atraso ou a não realização do pagamento poderão impedir a liberação ou a renovação do acesso.</p><h2>9. Cancelamento da assinatura</h2><p>Você poderá solicitar o cancelamento da assinatura Premium pelos meios disponibilizados na plataforma.</p><p>O cancelamento interrompe as renovações futuras, sem necessariamente retirar imediatamente o acesso já pago.</p><p>Quando houver período contratado ainda válido, o acesso Premium permanecerá disponível até o término da respectiva validade, conforme as condições da assinatura.</p><p>O cancelamento não significa automaticamente o reembolso de valores já pagos. Eventuais reembolsos observarão a legislação aplicável, inclusive o Código de Defesa do Consumidor.</p><h2>10. Suspensão e encerramento</h2><p>Contas que violem estes Termos de Uso poderão ter funcionalidades suspensas ou acesso encerrado, conforme a gravidade da situação e respeitados os direitos legais dos usuários.</p><p>Quando aplicável, o usuário poderá solicitar esclarecimentos ou contestar a medida pelo canal de atendimento indicado neste documento.</p><p>Você também poderá solicitar o encerramento da sua conta.</p><p>A exclusão da conta e dos dados associados observará a Política de Privacidade e as hipóteses legais de conservação de informações.</p><p>Ao excluir a conta pela plataforma, a assinatura recorrente ativa é cancelada automaticamente, e o acesso Premium é encerrado junto com a conta.</p><h2>11. Disponibilidade e responsabilidades</h2><p>A Sua Cabine depende de conexão com a internet, compatibilidade do navegador e disponibilidade de fornecedores de infraestrutura e processamento.</p><p>Podem ocorrer interrupções, manutenções, atualizações ou alterações nas funcionalidades.</p><p>Empregaremos esforços razoáveis para manter a plataforma disponível e segura.</p><p>Não garantimos disponibilidade ininterrupta ou ausência absoluta de falhas.</p><p>Recomendamos que você baixe e mantenha cópias das cartelas importantes antes do prazo de exclusão automática.</p><p>Nenhuma disposição destes Termos exclui ou limita direitos assegurados pela legislação brasileira, inclusive pelo Código de Defesa do Consumidor.</p><h2>12. Privacidade e proteção de dados</h2><p>O tratamento de dados pessoais é explicado em nossa Política de Privacidade, que integra estes Termos de Uso.</p><p>Ao utilizar a plataforma, você declara ter tido acesso às informações sobre coleta, utilização, armazenamento, compartilhamento e exclusão de dados pessoais.</p><h2>13. Alterações destes termos</h2><p>Estes Termos de Uso poderão ser atualizados para refletir mudanças na plataforma, nos serviços, nas funcionalidades ou nas exigências legais.</p><p>A versão vigente ficará disponível dentro da Sua Cabine, acompanhada da respectiva data de atualização.</p><h2>14. Atendimento</h2><p>Para dúvidas, solicitações ou reclamações relacionadas à plataforma:</p><p>E-mail: maellodesign@gmail.com</p><p>Responsável: Fabio Maello Rodrigues Peres</p>"],
   cookies: ['Política de Cookies',
     s('O que são', 'Cookies e tecnologias semelhantes, como o armazenamento local, guardam informações no navegador.'),
-    s('O que este site usa', 'Armazenamento local, estritamente necessário: o Supabase guarda a sessão para você continuar conectado. É removido quando você sai da conta.', 'Fontes do Google e biblioteca pelo jsDelivr: são baixadas desses servidores, que recebem dados técnicos como o endereço IP.', 'No login com Google, o próprio Google pode usar cookies nas páginas dele.'),
+    s('O que este site usa', 'Armazenamento local, estritamente necessário: o Supabase guarda a sessão para você continuar conectado. É removido quando você sai da conta. O idioma escolhido também fica salvo no navegador, para lembrar sua preferência.', 'Fontes do Google e biblioteca pelo jsDelivr: são baixadas desses servidores, que recebem dados técnicos como o endereço IP.', 'No login com Google, o próprio Google pode usar cookies nas páginas dele.'),
     s('Opcionais', 'Não usamos cookies de análise, publicidade ou rastreamento. Por isso não há aviso para aceitar ou rejeitar. Se isso mudar, pediremos seu consentimento antes, com opção de rejeitar e de mudar a escolha depois.'),
     s('Como gerenciar', 'Saia da conta ou apague os dados do site nas configurações do navegador. Sem o armazenamento necessário, o login não se mantém.')],
   assinaturas: ['Assinaturas e Recursos Premium',
@@ -1270,5 +1345,72 @@ await initialize();
 if (DOCS[firstHash.slice(1)]) { history.replaceState(null, '', firstHash); route(); }
 </script>
 
+<script>
+(() => {
+const ROWS=[["Fotografar", "Take photos", "Fotografiar"], ["Personalizar", "Customize", "Personalizar"], ["Baixar", "Download", "Descargar"], ["Crie sua conta.", "Create your account.", "Crea tu cuenta."], ["Guarde suas cartelas favoritas e tenha sua cabine sempre com você.", "Keep your favorite strips and take your booth everywhere.", "Guarda tus tiras favoritas y lleva tu cabina contigo."], ["Nome", "First name", "Nombre"], ["Sobrenome", "Last name", "Apellido"], ["E-mail", "Email", "Correo electrónico"], ["Senha", "Password", "Contraseña"], ["Data de nascimento", "Date of birth", "Fecha de nacimiento"], ["Sou menor de 18 anos e meu pai, mãe ou responsável está comigo e autoriza o cadastro.", "I am under 18 and my parent or guardian is with me and authorizes this sign-up.", "Soy menor de 18 años y mi padre, madre o tutor está conmigo y autoriza el registro."], ["Li e aceito os", "I have read and accept the", "He leído y acepto los"], ["e a", "and the", "y la"], ["Termos de Uso", "Terms of Use", "Términos de Uso"], ["Política de Privacidade", "Privacy Policy", "Política de Privacidad"], ["Política de Cookies", "Cookie Policy", "Política de Cookies"], ["Assinaturas e Recursos Premium", "Subscriptions and Premium", "Suscripciones y Premium"], ["Pais e responsáveis: leiam a", "Parents and guardians: read the", "Padres y tutores: lean la"], ["parte sobre menores", "section about minors", "sección sobre menores"], ["Criar conta", "Create Account", "Crear cuenta"], ["Entrar", "Sign In", "Iniciar sesión"], ["Sair da conta", "Sign Out", "Cerrar sesión"], ["Enviar link de recuperação", "Send recovery link", "Enviar enlace de recuperación"], ["ou", "or", "o"], ["Entrar com o Google", "Continue with Google", "Continuar con Google"], ["Já tem uma conta? Entrar", "Already have an account? Sign in", "¿Ya tienes cuenta? Inicia sesión"], ["Voltar ao cadastro", "Back to sign-up", "Volver al registro"], ["Esqueci minha senha", "Forgot my password", "Olvidé mi contraseña"], ["Recupere sua senha.", "Recover your password.", "Recupera tu contraseña."], ["Entre para acessar suas fotos e temas.", "Sign in to see your photos and themes.", "Entra para ver tus fotos y temas."], ["Enviaremos um link para redefinir sua senha.", "We will send you a link to reset your password.", "Te enviaremos un enlace para restablecer tu contraseña."], ["Sua cabine de fotos digital.", "Your digital photo booth.", "Tu cabina de fotos digital."], ["Quatro poses, uma estampa de Natal e uma lembrança para guardar.", "Four poses, a Christmas print and a memory to keep.", "Cuatro poses, un estampado navideño y un recuerdo para guardar."], ["COMEÇAR AS FOTOS", "START THE PHOTOS", "EMPEZAR LAS FOTOS"], ["O navegador vai pedir acesso à câmera. Suas fotos ficam somente neste aparelho.", "Your browser will ask for camera access. Your photos stay on this device.", "El navegador pedirá acceso a la cámara. Tus fotos quedan solo en este dispositivo."], ["Câmera", "Camera", "Cámara"], ["Espelhar", "Mirror", "Espejo"], ["Refazer esta foto", "Retake this photo", "Repetir esta foto"], ["Usar esta foto", "Use this photo", "Usar esta foto"], ["Iniciar sessão", "Start session", "Empezar sesión"], ["Refazer as quatro fotos", "Retake all four", "Repetir las cuatro"], ["Continuar para edição", "Continue to editing", "Continuar a la edición"], ["Estampa", "Print", "Estampado"], ["Em breve: ainda não há temas nesta categoria.", "Coming soon: no themes here yet.", "Próximamente: aún no hay temas aquí."], ["Posição da estampa", "Print position", "Posición del estampado"], ["Arraste para mover. Com um adesivo selecionado, use dois dedos para aumentar e girar.", "Drag to move. With a sticker selected, use two fingers to resize and rotate.", "Arrastra para mover. Con un sticker seleccionado, usa dos dedos para ampliar y girar."], ["Fotografia", "Photo", "Fotografía"], ["Filtro", "Filter", "Filtro"], ["Aplicar filtro às quatro", "Apply filter to all four", "Aplicar filtro a las cuatro"], ["Ajustes", "Adjustments", "Ajustes"], ["+ Adesivos", "+ Stickers", "+ Stickers"], ["Adesivos", "Stickers", "Stickers"], ["Pronto", "Done", "Listo"], ["Ajuste direto na cartela ou pelos controles abaixo.", "Adjust on the strip or with the controls below.", "Ajusta en la tira o con los controles de abajo."], ["Tamanho", "Size", "Tamaño"], ["Girar", "Rotate", "Girar"], ["Duplicar", "Duplicate", "Duplicar"], ["Para frente", "Bring forward", "Al frente"], ["Remover", "Remove", "Quitar"], ["Restaurar foto", "Reset photo", "Restaurar foto"], ["Finalizar", "Finish", "Finalizar"], ["Sua cartela está pronta", "Your strip is ready", "Tu tira está lista"], ["Arquivo de 1500 × 5100 px, na proporção 500 × 1700.", "1500 × 5100 px file, 500 × 1700 ratio.", "Archivo de 1500 × 5100 px, proporción 500 × 1700."], ["SALVAR EM MINHAS FOTOS", "SAVE TO MY PHOTOS", "GUARDAR EN MIS FOTOS"], ["VOLTAR PARA EDIÇÃO", "BACK TO EDITING", "VOLVER A EDITAR"], ["REFAZER FOTOS", "RETAKE PHOTOS", "REPETIR FOTOS"], ["DOWNLOAD PNG", "DOWNLOAD PNG", "DESCARGAR PNG"], ["DOWNLOAD JPG", "DOWNLOAD JPG", "DESCARGAR JPG"], ["SUA COLEÇÃO", "YOUR COLLECTION", "TU COLECCIÓN"], ["Minhas Fotos", "My Photos", "Mis Fotos"], ["Cartelas que você escolheu guardar na sua conta.", "Strips you chose to keep in your account.", "Tiras que elegiste guardar en tu cuenta."], ["Atenção: suas fotos não ficam armazenadas para sempre.", "Note: your photos are not stored forever.", "Atención: tus fotos no se guardan para siempre."], ["Você tem até 7 dias após salvar cada foto para baixá-la e guardá-la no seu dispositivo. Depois desse prazo, ela será excluída automaticamente.", "You have 7 days after saving each photo to download it. After that it is deleted automatically.", "Tienes 7 días después de guardar cada foto para descargarla. Luego se elimina automáticamente."], ["EXPLORE", "EXPLORE", "EXPLORA"], ["Loja de Temas", "Theme Store", "Tienda de Temas"], ["Escolha o clima da sua próxima lembrança.", "Pick the mood for your next memory.", "Elige el ambiente de tu próximo recuerdo."], ["Assinar Premium", "Get Premium", "Suscribirse a Premium"], ["SEU ESPAÇO", "YOUR SPACE", "TU ESPACIO"], ["Minha Conta", "My Account", "Mi Cuenta"], ["Salvar alterações", "Save changes", "Guardar cambios"], ["Nova senha", "New password", "Nueva contraseña"], ["Alterar senha", "Change password", "Cambiar contraseña"], ["Minha assinatura", "My subscription", "Mi suscripción"], ["Excluir minha conta", "Delete my account", "Eliminar mi cuenta"], ["Apaga a conta e todas as fotos salvas. Não dá para desfazer.", "Deletes your account and all saved photos. This cannot be undone.", "Borra la cuenta y todas las fotos guardadas. No se puede deshacer."], ["Digite EXCLUIR para confirmar", "Type EXCLUIR to confirm", "Escribe EXCLUIR para confirmar"], ["Antes de continuar", "Before you continue", "Antes de continuar"], ["Para usar a sua conta, confirme que leu os documentos.", "To use your account, confirm you have read the documents.", "Para usar tu cuenta, confirma que leíste los documentos."], ["Continuar", "Continue", "Continuar"], ["Sair", "Log out", "Salir"], ["← Voltar", "← Back", "← Volver"], ["Este documento está disponível somente em português.", "This document is only available in Portuguese.", "Este documento solo está disponible en portugués."], ["Libera temas e adesivos exclusivos.", "Unlocks exclusive themes and stickers.", "Desbloquea temas y stickers exclusivos."], ["R$ 5,99 por mês", "R$ 5,99 per month", "R$ 5,99 al mes"], ["CPF ou CNPJ do pagador", "Payer's CPF or CNPJ (Brazilian tax ID)", "CPF o CNPJ del pagador (ID fiscal de Brasil)"], ["Enviado ao Asaas para emitir a cobrança; não fica salvo na Sua Cabine. Ao assinar, você aceita as", "Sent to Asaas to issue the charge; not stored by Sua Cabine. By subscribing you accept the", "Se envía a Asaas para emitir el cobro; Sua Cabine no lo guarda. Al suscribirte aceptas las"], ["condições", "terms", "condiciones"], ["Assinar", "Subscribe", "Suscribirse"], ["Já paguei", "I have paid", "Ya pagué"], ["Cancelar assinatura", "Cancel subscription", "Cancelar suscripción"], ["Fechar", "Close", "Cerrar"], ["Ajustar", "Fit", "Ajustar"], ["Suas fotos têm prazo de armazenamento!", "Your photos have a storage limit!", "¡Tus fotos tienen un plazo de almacenamiento!"], ["Suas fotos ficam disponíveis na SUA CABINE por até 7 dias após serem salvas.", "Your photos stay on SUA CABINE for up to 7 days after you save them.", "Tus fotos quedan en SUA CABINE hasta 7 días después de guardarlas."], ["Para guardar suas lembranças, baixe as imagens e salve-as na galeria do seu celular ou computador.", "To keep your memories, download the images to your phone or computer.", "Para conservar tus recuerdos, descarga las imágenes a tu móvil u ordenador."], ["Após esse período, elas serão excluídas automaticamente dos nossos servidores.", "After that they are automatically deleted from our servers.", "Después se eliminan automáticamente de nuestros servidores."], ["Entendi", "Got it", "Entendido"], ["FOTOGRAFAR", "TAKE PHOTOS", "FOTOGRAFIAR"], ["MINHAS FOTOS", "MY PHOTOS", "MIS FOTOS"], ["LOJA DE TEMAS", "THEME STORE", "TIENDA DE TEMAS"], ["MINHA CONTA", "MY ACCOUNT", "MI CUENTA"], ["ADMINISTRAÇÃO", "ADMIN", "ADMINISTRACIÓN"], ["Abrir menu", "Open menu", "Abrir menú"], ["Fechar menu", "Close menu", "Cerrar menú"], ["Remover adesivo", "Remove sticker", "Quitar sticker"], ["Brilho", "Brightness", "Brillo"], ["Contraste", "Contrast", "Contraste"], ["Saturação", "Saturation", "Saturación"], ["Temperatura", "Temperature", "Temperatura"], ["Nitidez", "Sharpness", "Nitidez"], ["Vinheta", "Vignette", "Viñeta"], ["Granulação", "Grain", "Grano"], ["Posição horizontal", "Horizontal position", "Posición horizontal"], ["Posição vertical", "Vertical position", "Posición vertical"], ["Tradicional", "Classic", "Tradicional"], ["Natal", "Christmas", "Navidad"], ["Ano Novo", "New Year", "Año Nuevo"], ["Linho", "Linen", "Lino"], ["Ondas", "Waves", "Olas"], ["Constelação", "Constellation", "Constelación"], ["Relógios", "Clocks", "Relojes"], ["Gatos", "Cats", "Gatos"], ["Caveiras", "Skulls", "Calaveras"], ["Fantasminhas", "Ghosts", "Fantasmitas"], ["Teias", "Webs", "Telarañas"], ["Pinheiros", "Pines", "Pinos"], ["Laços", "Ribbons", "Lazos"], ["Biscoitos", "Cookies", "Galletas"], ["Azevinho", "Holly", "Acebo"], ["Tim-tim", "Cheers", "Chin-chin"], ["Meia-noite", "Midnight", "Medianoche"], ["Membro desde", "Member since", "Miembro desde"], ["PREMIUM", "PREMIUM", "PREMIUM"], ["GRÁTIS", "FREE", "GRATIS"], ["EM BREVE", "COMING SOON", "PRÓXIMAMENTE"], ["Estampas para as fotos de fim de ano em família.", "Prints for holiday family photos.", "Estampados para las fotos familiares de fin de año."], ["Fogos e brindes para celebrar a virada.", "Fireworks and toasts for New Year's Eve.", "Fuegos y brindis para recibir el año."], ["Novos temas e adesivos chegando.", "New themes and stickers on the way.", "Nuevos temas y stickers en camino."], ["Fundos clássicos, liberados para todas as contas.", "Classic backgrounds, free for every account.", "Fondos clásicos, gratis para todas las cuentas."], ["Ampliar", "Zoom", "Ampliar"], ["Excluir", "Delete", "Eliminar"], ["Excluir esta cartela da sua conta?", "Delete this strip from your account?", "¿Eliminar esta tira de tu cuenta?"], ["Carregando suas fotos...", "Loading your photos...", "Cargando tus fotos..."], ["Você ainda não salvou nenhuma cartela. Suas fotos só são enviadas quando você escolhe salvar.", "You have not saved any strips yet. Photos are only uploaded when you choose to save.", "Aún no guardaste ninguna tira. Las fotos solo se envían cuando eliges guardarlas."], ["SALVANDO...", "SAVING...", "GUARDANDO..."], ["Cartela salva em Minhas Fotos!", "Strip saved to My Photos!", "¡Tira guardada en Mis Fotos!"], ["Prazo encerrado: será excluída em instantes", "Time is up: it will be deleted shortly", "Plazo terminado: se eliminará en breve"], ["Halloween chega em breve!", "Halloween is coming soon!", "¡Halloween llega pronto!"], ["Aguarde...", "Please wait...", "Espera..."], ["Carregando...", "Loading...", "Cargando..."], ["Ocorreu um erro inesperado.", "Something went wrong.", "Ocurrió un error inesperado."], ["Este e-mail já possui uma conta. Entre em vez de criar outra.", "This email already has an account. Sign in instead.", "Este correo ya tiene una cuenta. Inicia sesión."], ["Preencha todos os campos e use uma senha com pelo menos 8 caracteres.", "Fill in all fields and use a password of at least 8 characters.", "Completa todos los campos y usa una contraseña de al menos 8 caracteres."], ["Cadastro iniciado! Verifique seu e-mail para confirmar a conta e depois entre.", "Almost done! Check your email to confirm your account, then sign in.", "¡Casi listo! Revisa tu correo para confirmar la cuenta y luego entra."], ["Cadastro criado. Verifique seu e-mail para confirmar a conta antes de entrar.", "Account created. Confirm it by email before signing in.", "Cuenta creada. Confírmala por correo antes de entrar."], ["Se o e-mail estiver cadastrado, você receberá um link para redefinir a senha.", "If the email is registered, you will receive a reset link.", "Si el correo está registrado, recibirás un enlace para restablecer la contraseña."], ["Informe nome e sobrenome.", "Enter first and last name.", "Escribe nombre y apellido."], ["Perfil atualizado.", "Profile updated.", "Perfil actualizado."], ["Senha alterada com sucesso.", "Password changed.", "Contraseña cambiada."], ["Abrindo o Google...", "Opening Google...", "Abriendo Google..."], ["Não foi possível registrar. Tente novamente.", "Could not save. Try again.", "No se pudo registrar. Inténtalo de nuevo."], ["Não foi possível excluir a conta. Tente novamente.", "Could not delete the account. Try again.", "No se pudo eliminar la cuenta. Inténtalo de nuevo."], ["Sua conta e suas fotos foram excluídas.", "Your account and photos were deleted.", "Tu cuenta y tus fotos fueron eliminadas."], ["Excluindo...", "Deleting...", "Eliminando..."], ["Não foi possível gerar o arquivo. Tente novamente.", "Could not create the file. Try again.", "No se pudo generar el archivo. Inténtalo de nuevo."], ["Não foi possível carregar o adesivo.", "Could not load the sticker.", "No se pudo cargar el sticker."], ["Finalize as quatro fotos antes de salvar.", "Finish all four photos before saving.", "Termina las cuatro fotos antes de guardar."], ["Não foi possível preparar a cartela.", "Could not prepare the strip.", "No se pudo preparar la tira."], ["Acesso à câmera negado. Libere a permissão nas configurações do navegador e tente de novo.", "Camera access denied. Allow it in your browser settings and try again.", "Acceso a la cámara denegado. Permítelo en los ajustes del navegador e inténtalo de nuevo."], ["Nenhuma câmera encontrada neste dispositivo.", "No camera found on this device.", "No se encontró ninguna cámara."], ["A câmera está em uso por outro aplicativo. Feche-o e tente de novo.", "The camera is in use by another app. Close it and try again.", "La cámara está en uso por otra aplicación. Ciérrala e inténtalo de nuevo."], ["A câmera parou. Volte ao início e tente de novo.", "The camera stopped. Go back and try again.", "La cámara se detuvo. Vuelve al inicio e inténtalo de nuevo."], ["Premium ativo até", "Premium active until", "Premium activo hasta"], ["Cortesia Premium sem prazo", "Complimentary Premium, no end date", "Premium de cortesía sin plazo"], ["O pagamento ainda está aguardando confirmação.", "Payment is still awaiting confirmation.", "El pago aún espera confirmación."], ["Há uma cobrança vencida. O Premium volta após a confirmação do pagamento.", "There is an overdue charge. Premium returns once payment is confirmed.", "Hay un cobro vencido. Premium vuelve al confirmarse el pago."], ["O pagamento foi estornado ou contestado. O Premium está bloqueado.", "The payment was refunded or disputed. Premium is locked.", "El pago fue reembolsado o disputado. Premium está bloqueado."], ["Ver cobrança", "View charge", "Ver cobro"], ["A assinatura ainda não está disponível.", "Subscriptions are not available yet.", "La suscripción aún no está disponible."], ["Gerando a cobrança...", "Creating the charge...", "Generando el cobro..."], ["Cancelar a assinatura? O acesso continua até o fim do período pago.", "Cancel subscription? Access continues until the paid period ends.", "¿Cancelar la suscripción? El acceso sigue hasta el fin del período pagado."], ["Cortesias Premium", "Complimentary Premium", "Cortesías Premium"], ["E-mail da conta", "Account email", "Correo de la cuenta"], ["Duração", "Duration", "Duración"], ["7 dias", "7 days", "7 días"], ["30 dias", "30 days", "30 días"], ["90 dias", "90 days", "90 días"], ["180 dias", "180 days", "180 días"], ["Vitalício", "Lifetime", "De por vida"], ["Observação", "Note", "Observación"], ["Conceder cortesia", "Grant access", "Conceder cortesía"], ["Histórico", "History", "Historial"], ["Filtrar por e-mail", "Filter by email", "Filtrar por correo"], ["Revogar", "Revoke", "Revocar"]];
+const IDX = new Map();
+ROWS.forEach(r => r.forEach(t => IDX.has(t) || IDX.set(t, r)));
+// frases com números, datas ou nomes
+const PATTERNS = [
+  [/^(\d+) dias restantes · exclusão em (.+)$/, m => [null, `${m[1]} days left · deleted on ${m[2]}`, `Quedan ${m[1]} días · se elimina el ${m[2]}`]],
+  [/^1 dia restante · exclusão em (.+)$/, m => [null, `1 day left · deleted on ${m[1]}`, `Queda 1 día · se elimina el ${m[1]}`]],
+  [/^Menos de 24 horas restantes · exclusão em (.+)$/, m => [null, `Less than 24 hours left · deleted on ${m[1]}`, `Menos de 24 horas · se elimina el ${m[1]}`]],
+  [/^(\d+) cartela\(s\) salva\(s\)\.(?: (\d+) não.+)?$/, m => [null, `${m[1]} saved strip(s).` + (m[2] ? ` ${m[2]} could not be loaded.` : ''), `${m[1]} tira(s) guardada(s).` + (m[2] ? ` ${m[2]} no se pudo cargar.` : '')]],
+  [/^(\d+) temas$/, m => [null, `${m[1]} themes`, `${m[1]} temas`]],
+  [/^Foto (\d+) de 4$/, m => [null, `Photo ${m[1]} of 4`, `Foto ${m[1]} de 4`]],
+  [/^Foto (\d+)$/, m => [null, `Photo ${m[1]}`, `Foto ${m[1]}`]],
+  [/^(\d) de 4 fotos(?: prontas)?$/, m => [null, `${m[1]} of 4 photos`, `${m[1]} de 4 fotos`]],
+  [/^Membro desde (.+)$/, m => [null, `Member since ${m[1]}`, `Miembro desde ${m[1]}`]],
+  [/^Premium ativo até (.+)$/, m => [null, `Premium active until ${m[1]}`, `Premium activo hasta ${m[1]}`]],
+  [/^Cortesia Premium até (.+)$/, m => [null, `Complimentary Premium until ${m[1]}`, `Premium de cortesía hasta ${m[1]}`]],
+  [/^Sua renovação foi cancelada\. Você continuará com acesso Premium até (.+)\.$/, m => [null, `Renewal canceled. You keep Premium access until ${m[1]}.`, `Renovación cancelada. Mantienes Premium hasta ${m[1]}.`]],
+  [/^(.+) por mês$/, m => [null, `${m[1]} per month`, `${m[1]} al mes`]],
+  [/^Adicionar (.+)$/, m => [null, `Add ${word(m[1], 1)}`, `Añadir ${word(m[1], 2)}`]]
+];
+const word = (t, i) => IDX.get(t)?.[i] || t;
+let lang = 'pt';
+try { lang = localStorage.getItem('sc_lang') || 'pt'; } catch {}
+const col = () => ({ pt: 0, en: 1, es: 2 })[lang] ?? 0;
+function translate(source) {
+  const text = source.trim().replace(/\s+/g, ' ');
+  if (!text) return source;
+  let row = IDX.get(text);
+  if (!row) for (const [re, build] of PATTERNS) { const m = text.match(re); if (m) { row = build(m); row[0] = text; break; } }
+  return row ? source.replace(source.trim(), () => row[col()]) : source;
+}
+const skip = el => !el || el.closest('script,style,#legalBody,#langSwitch');
+// Guarda o texto original para voltar ao português sem perdas
+function apply(holder, key, value, write) {
+  const memo = holder.__i18n ||= {};
+  const saved = memo[key];
+  const source = saved && saved.out === value ? saved.source : value;
+  const out = translate(source);
+  memo[key] = { source, out };
+  if (out !== value) write(out);
+}
+const textNode = n => { if (!skip(n.parentElement)) apply(n, 'text', n.nodeValue, v => n.nodeValue = v); };
+function walk(root) {
+  if (root.nodeType === 3) return textNode(root);
+  if (root.nodeType !== 1 || skip(root)) return;
+  for (const a of ['aria-label', 'placeholder', 'title', 'alt']) if (root.hasAttribute(a)) apply(root, a, root.getAttribute(a), v => root.setAttribute(a, v));
+  root.childNodes.forEach(walk);
+}
+new MutationObserver(list => list.forEach(m => {
+  if (m.type === 'characterData') textNode(m.target);
+  else if (m.type === 'attributes') walk(m.target);
+  else m.addedNodes.forEach(walk);
+})).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['aria-label', 'placeholder', 'title', 'alt'] });
+for (const name of ['alert', 'confirm']) { const original = window[name].bind(window); window[name] = text => original(translate(String(text))); }
+function setLang(next) {
+  lang = next;
+  try { localStorage.setItem('sc_lang', lang); } catch {}
+  document.documentElement.lang = { pt: 'pt-BR', en: 'en', es: 'es' }[lang];
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  walk(document.body);
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+setLang(lang);
+})();
+</script>
 </body>
 </html>
