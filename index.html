@@ -1485,7 +1485,18 @@ const Premium = window.Premium = {
   },
   async call(body) {
     const { data, error } = await supabase.functions.invoke('asaas-checkout-prod', { body });
-    if (error || !data) throw new Error('Não foi possível falar com o sistema de pagamento.');
+    if (error) {
+      let detail = '';
+      try {
+        const response = error.context;
+        const responseData = response && typeof response.clone === 'function'
+          ? await response.clone().json()
+          : null;
+        detail = responseData?.error || responseData?.message || '';
+      } catch (_) {}
+      throw new Error(detail || 'Não foi possível conectar ao pagamento. Confira sua conexão e entre novamente na conta.');
+    }
+    if (!data) throw new Error('O sistema de pagamento não retornou uma resposta. Tente novamente.');
     if (data.error) throw new Error(data.error);
     return data;
   },
@@ -1573,6 +1584,7 @@ $('planForm').onsubmit = async e => {
           action: 'subscribe',
           cpfCnpj: onlyDigits($('planDoc').value),
           mobilePhone: onlyDigits($('planPhone').value),
+          phone: onlyDigits($('planPhone').value), // compatibilidade com versões anteriores da Edge Function
           postalCode: onlyDigits($('planPostalCode').value),
           address: $('planAddress').value.trim(),
           addressNumber: $('planAddressNumber').value.trim(),
