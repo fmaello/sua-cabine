@@ -328,6 +328,9 @@ body:has(#photosScreen:not([hidden])) main,body:has(#accountScreen:not([hidden])
 .premiumPrice{font:800 1.45rem Montserrat,system-ui;color:#b01e30;margin:14px 0!important}
 .premiumState{padding:10px 12px;border-radius:10px;background:#eef3f0;color:#245b3e;font-weight:600}
 #planDialog #planForm{display:grid;gap:10px;margin-top:14px}
+#planDialog #planCustomerFields{display:grid;gap:10px}
+#planDialog #planCustomerFields label{display:grid;gap:5px;font-size:.9rem}
+#planDialog #planCustomerFields input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #1c212730;border-radius:10px;background:#fff;color:#1c2127;font:inherit}
 #planDialog #planDocBox{display:grid;gap:5px;font-size:.9rem}
 #planDialog #planDoc{width:100%;min-height:44px;padding:10px 12px;border:1px solid #1c212730;border-radius:10px;background:#fff;color:#1c2127;font:inherit}
 #planDialog .bar{gap:8px;flex-wrap:wrap}
@@ -517,8 +520,17 @@ body:has(#photosScreen:not([hidden])) main,body:has(#accountScreen:not([hidden])
   <p id="planBadge" class="premiumState" hidden></p>
   <p id="planNote" class="small"></p>
   <form id="planForm">
-    <label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="000.000.000-00" required><span id="planDocStatus" class="small" aria-live="polite">Informe seu CPF ou CNPJ para continuar.</span></label>
-    <p class="small">O CPF/CNPJ é enviado ao Asaas para identificar o pagador. Os dados do cartão são informados diretamente na página segura do Asaas. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p>
+    <div id="planCustomerFields">
+      <label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="000.000.000-00" required><span id="planDocStatus" class="small" aria-live="polite">Informe seu CPF ou CNPJ para continuar.</span></label>
+      <label>Celular com DDD<input id="planPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="15" placeholder="(35) 99999-9999" required></label>
+      <label>CEP<input id="planPostalCode" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" required></label>
+      <label>Endereço / Rua<input id="planAddress" autocomplete="street-address" maxlength="120" placeholder="Nome da rua ou avenida" required></label>
+      <div class="rowFields">
+        <label>Número<input id="planAddressNumber" autocomplete="address-line2" maxlength="20" placeholder="123" required></label>
+        <label>Bairro<input id="planProvince" autocomplete="address-level3" maxlength="80" placeholder="Seu bairro" required></label>
+      </div>
+    </div>
+    <p class="small">CPF/CNPJ, celular e endereço são enviados ao Asaas para identificação e emissão da cobrança. Esses dados não são armazenados pela SUA CABINE. Os dados do cartão são informados diretamente na página segura do Asaas. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p>
     <button type="submit" class="primary" id="planSubmit">Assinar</button>
   </form>
   <p id="planStatus" role="status" aria-live="polite"></p>
@@ -1498,7 +1510,7 @@ const Premium = window.Premium = {
       const info = await this.call({ action: 'price' });
       if (info.price) $('planPrice').textContent = info.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) + ' por mês';
       $('planForm').hidden = active || !info.configured;
-      $('planDocBox').hidden = waiting; $('planDoc').required = !waiting;
+      $('planCustomerFields').hidden = waiting; ['planDoc','planPhone','planPostalCode','planAddress','planAddressNumber','planProvince'].forEach(id => { $(id).required = !waiting; });
       $('planSubmit').textContent = waiting ? 'Ver cobrança' : 'Assinar';
       $('planStatus').textContent = !active && !info.configured ? 'A assinatura ainda não está disponível.' : '';
     } catch (e) { $('planStatus').textContent = e.message; }
@@ -1521,21 +1533,57 @@ function validCPF(value){const d=onlyDigits(value);if(d.length!==11||/^([0-9])\1
 function validCNPJ(value){const d=onlyDigits(value);if(d.length!==14||/^([0-9])\1+$/.test(d))return false;const calc=(base,weights)=>{let sum=0;for(let i=0;i<weights.length;i++)sum+=Number(base[i])*weights[i];const r=sum%11;return r<2?0:11-r;};const a=[5,4,3,2,9,8,7,6,5,4,3,2],b=[6,5,4,3,2,9,8,7,6,5,4,3,2];return calc(d,a)===Number(d[12])&&calc(d,b)===Number(d[13]);}
 function updatePlanDocument(){const input=$('planDoc'),digits=onlyDigits(input.value),status=$('planDocStatus');let formatted=digits;if(digits.length<=11)formatted=digits.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2');else formatted=digits.slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2');if(input.value!==formatted)input.value=formatted;const valid=digits.length===11?validCPF(digits):digits.length===14?validCNPJ(digits):false;status.textContent=valid?'Documento válido. Você já pode continuar.':digits.length===0?'Informe seu CPF ou CNPJ para continuar.':'Digite um CPF ou CNPJ válido.';status.style.color=valid?'#2f7d55':'#a5540a';return valid;}
 $('planDoc').addEventListener('input',updatePlanDocument);
+$('planPhone').addEventListener('input', e => {
+  const d = onlyDigits(e.target.value).slice(0, 11);
+  e.target.value = d.length > 10
+    ? d.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3')
+    : d.replace(/^(\d{2})(\d{4})(\d{0,4})$/, '($1) $2-$3');
+});
+$('planPostalCode').addEventListener('input', e => {
+  const d = onlyDigits(e.target.value).slice(0, 8);
+  e.target.value = d.length > 5 ? d.replace(/^(\d{5})(\d{0,3})$/, '$1-$2') : d;
+});
 $('planForm').onsubmit = async e => {
   e.preventDefault();
   const recovering = ['pending', 'overdue'].includes(Premium.status);
-  if (!recovering && !updatePlanDocument()) { $('planDoc').focus(); return; }
+  if (!recovering) {
+    if (!updatePlanDocument()) { $('planDoc').focus(); return; }
+    const phone = onlyDigits($('planPhone').value);
+    const postalCode = onlyDigits($('planPostalCode').value);
+    if (phone.length < 10 || phone.length > 11) {
+      $('planStatus').textContent = 'Digite um celular válido com DDD.';
+      $('planPhone').focus(); return;
+    }
+    if (postalCode.length !== 8) {
+      $('planStatus').textContent = 'Digite um CEP válido com 8 números.';
+      $('planPostalCode').focus(); return;
+    }
+    if (!$('planAddress').value.trim() || !$('planAddressNumber').value.trim() || !$('planProvince').value.trim()) {
+      $('planStatus').textContent = 'Preencha o endereço, número e bairro.';
+      return;
+    }
+  }
   const tab = window.open('', '_blank'); // abre a aba durante o clique para evitar bloqueio do navegador
   $('planSubmit').disabled = true;
   $('planStatus').textContent = recovering ? 'Localizando sua cobrança...' : 'Gerando a cobrança...';
   try {
     const request = recovering
       ? { action: 'recover' }
-      : { action: 'subscribe', cpfCnpj: onlyDigits($('planDoc').value) };
+      : {
+          action: 'subscribe',
+          cpfCnpj: onlyDigits($('planDoc').value),
+          mobilePhone: onlyDigits($('planPhone').value),
+          postalCode: onlyDigits($('planPostalCode').value),
+          address: $('planAddress').value.trim(),
+          addressNumber: $('planAddressNumber').value.trim(),
+          province: $('planProvince').value.trim()
+        };
     const { url } = await Premium.call(request);
     if (!url) throw new Error('O Asaas não retornou o endereço da cobrança.');
     if (tab) tab.location = url; else location.href = url;
-    if (!recovering) $('planDoc').value = '';
+    if (!recovering) {
+      ['planDoc','planPhone','planPostalCode','planAddress','planAddressNumber','planProvince'].forEach(id => { $(id).value = ''; });
+    }
     $('planStatus').textContent = 'Conclua o pagamento na página do Asaas e depois toque em “Já paguei”.';
   } catch (err) {
     tab?.close();
