@@ -334,6 +334,20 @@ body:has(#photosScreen:not([hidden])) main,body:has(#accountScreen:not([hidden])
 #planDialog .bar button{flex:1;min-width:110px;padding:8px 10px;font-size:.85rem}
 @media(max-width:600px){#planDialog{padding:20px;border-radius:18px}#planDialog h2{font-size:1.45rem}}
 
+
+/* Loja: pastas uniformes e cartões alinhados */
+#shopGrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));align-items:stretch;gap:14px}
+#shopGrid .folder{min-width:0;min-height:112px;display:flex;flex-direction:column;overflow:hidden}
+#shopGrid .folder summary{min-height:112px;height:100%;align-content:center;box-sizing:border-box}
+#shopGrid .folder[open]{grid-column:1/-1}
+#shopGrid .folderThemes{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px;padding:0 14px 16px}
+#shopGrid .shopCard{min-width:0;cursor:pointer}
+#shopGrid .shopPreview{height:150px;align-items:center}
+#shopGrid .shopPreview img{max-width:100%;max-height:100%;height:auto;width:auto;object-fit:contain;box-shadow:none}
+#shopGrid .shopCard h3{font-size:.92rem;overflow-wrap:anywhere}
+#planDocStatus{display:block;min-height:1.2em}
+@media(max-width:600px){#shopGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#shopGrid .folder summary{padding:12px;gap:7px}#shopGrid .folder h3{font-size:.95rem}#shopGrid .folderThemes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
 </head>
 <body data-step="home">
@@ -460,6 +474,8 @@ body:has(#photosScreen:not([hidden])) main,body:has(#accountScreen:not([hidden])
         <label>Sobrenome<input name="last_name" required maxlength="100"></label>
       </div>
       <label>E-mail<input name="email" type="email" disabled></label>
+      <label>Data de nascimento<input id="accountBirthDate" type="date" readonly aria-readonly="true"></label>
+      <p class="small" id="birthHelp">Data informada no cadastro. Para sua segurança, ela não pode ser alterada por aqui.</p>
       <p class="small" id="createdAt"></p>
       <button class="primary" type="submit">Salvar alterações</button>
     </form>
@@ -497,10 +513,11 @@ body:has(#photosScreen:not([hidden])) main,body:has(#accountScreen:not([hidden])
     <li><strong>Novas combinações</strong> para criar lembranças diferentes.</li>
   </ul>
   <p id="planPrice" class="premiumPrice">R$ 5,99 por mês</p>
+  <p class="small" id="recurringNote">A assinatura é recorrente: a cobrança é renovada automaticamente a cada mês até que você cancele. Você pode cancelar quando quiser em Minha Conta.</p>
   <p id="planBadge" class="premiumState" hidden></p>
   <p id="planNote" class="small"></p>
   <form id="planForm">
-    <label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" required></label>
+    <label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" maxlength="18" placeholder="000.000.000-00" required><span id="planDocStatus" class="small" aria-live="polite">Informe seu CPF ou CNPJ para continuar.</span></label>
     <p class="small">O CPF/CNPJ é enviado ao Asaas para emitir a cobrança e não fica salvo na Sua Cabine. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p>
     <button type="submit" class="primary" id="planSubmit">Assinar</button>
   </form>
@@ -1027,7 +1044,7 @@ function ageFrom(date) {
 }
 async function hasAccepted(user) {
   const { data, error } = await supabase.from('legal_acceptances').select('id').eq('user_id', user.id).eq('document_version', LEGAL.version).limit(1);
-  return !error && data?.length ? true : !!error && user.user_metadata?.legal_version === LEGAL.version;
+  return (!error && data?.length) || !!(user.user_metadata?.legal_accepted_at && user.user_metadata?.birth_date);
 }
 function screen(name) {
   if (pendingConsent && !['consent', 'legal', 'auth'].includes(name)) { wanted = name; name = 'consent'; }
@@ -1076,15 +1093,16 @@ async function loadProfile() {
   $('profileForm').elements.first_name.value = data.first_name || '';
   $('profileForm').elements.last_name.value = data.last_name || '';
   $('profileForm').elements.email.value = data.email || currentUser.email || '';
+  $('accountBirthDate').value = currentUser.user_metadata?.birth_date || '';
   $('createdAt').textContent = 'Membro desde ' + new Date(data.created_at).toLocaleDateString('pt-BR');
 }
 async function enterApp(user) {
   currentUser = user;
   const info = user.user_metadata || {};
-  const hasAge = info.birth_date && (ageFrom(info.birth_date) >= 18 || info.guardian_declared);
+  const hasAge = !!(info.birth_date && Number.isFinite(ageFrom(info.birth_date)) && ageFrom(info.birth_date) >= 0 && (ageFrom(info.birth_date) >= 18 || info.guardian_declared));
   await Premium.refresh().catch(() => {});
   Promise.resolve().then(setupAdmin).catch(() => {});
-  pendingConsent = !(await hasAccepted(user).catch(() => false)) || !hasAge;
+  pendingConsent = !hasAge || (!(await hasAccepted(user).catch(() => false)) && !info.legal_accepted_at);
   $('accountMenu').style.display = 'block';
   try {
     await loadProfile();
@@ -1274,22 +1292,33 @@ function renderShop() {
   const grid = $('shopGrid'); grid.replaceChildren();
   const templates = window.Outframe?.templates?.list?.() || [];
   const el = (tag, className, text) => Object.assign(document.createElement(tag), { className: className || '', textContent: text || '' });
-  [['natal', 'Natal', 'PREMIUM', 'Estampas para as fotos de fim de ano em família.'],
-   ['ano-novo', 'Ano Novo', 'PREMIUM', 'Fogos e brindes para celebrar a virada.'],
-   ['halloween', 'Halloween', 'EM BREVE', 'Novos temas e adesivos chegando.'],
-   ['tradicional', 'Tradicional', 'GRÁTIS', 'Fundos clássicos, liberados para todas as contas.']].forEach(([id, name, label, text]) => {
-    const themes = templates.filter(t => t.category === id);
-    const folder = el('details', 'folder'), summary = el('summary'), list = el('div', 'folderThemes');
-    summary.append(el('h3', '', name), el('span', 'shopTag', label), el('span', 'small', `${themes.length} temas`), el('p', '', text));
+  const groups = [
+    { id:'natal', name:'Natal', label:'PREMIUM', description:'Temas e adesivos para diferentes estilos e ocasiões.' },
+    { id:'ano-novo', name:'Ano Novo', label:'PREMIUM', description:'Temas e adesivos para celebrar novos momentos.' },
+    { id:'halloween', name:'Halloween', label:'EM BREVE', description:'Novos temas e adesivos chegando.' },
+    { id:'tradicional', name:'Tradicional', label:'GRÁTIS', description:'Fundos clássicos, liberados para todas as contas.' }
+  ];
+  const makeFolder = (id, name, label, description, count) => {
+    const folder = el('details','folder'), summary = el('summary'), title = el('h3','',name), tag = el('span','shopTag',label), total = el('span','small',`${count} itens`), desc = el('p','',description), list = el('div','folderThemes');
+    summary.append(title,tag,total,desc); folder.name='pasta'; folder.append(summary,list); grid.append(folder); return list;
+  };
+  groups.forEach(g => {
+    const themes = templates.filter(t => t.category === g.id);
+    const stickers = STICKERS.filter(st => st[2] === g.id);
+    const list = makeFolder(g.id, `${g.name} · Temas`, g.label, g.description, themes.length);
     themes.forEach(t => {
-      const card = el('article', 'shopCard'), preview = el('div', 'shopPreview'), img = el('img');
-      img.src = THUMB[t.id]; img.alt = `Prévia do tema ${t.name}`; img.loading = 'lazy';
-      preview.append(img);
-      if (t.soon) preview.dataset.soon = '';
-      else if (t.premium) { preview.dataset.lock = ''; card.onclick = () => { if (!window.Premium.active()) window.Premium.open(); }; }
-      card.append(preview, el('h3', '', t.name)); list.append(card);
+      const card=el('article','shopCard'), preview=el('div','shopPreview'), img=el('img');
+      img.src=THUMB[t.id] || t.src; img.alt=`Prévia do tema ${t.name}`; img.loading='lazy'; preview.append(img);
+      if(t.soon) preview.dataset.soon=''; else if(t.premium){preview.dataset.lock='';card.onclick=()=>{if(!window.Premium.active())window.Premium.open();};}
+      card.append(preview,el('h3','',t.name)); list.append(card);
     });
-    folder.name = 'pasta'; folder.append(summary, list); grid.append(folder);
+    const stickerList=makeFolder(g.id, `${g.name} · Adesivos`, g.label, 'Adesivos organizados nesta coleção.', stickers.length);
+    stickers.forEach(([name,src,category,thumb])=>{
+      const card=el('article','shopCard'), preview=el('div','shopPreview'), img=el('img');
+      img.src=thumb || src; img.alt=`Adesivo ${name}`; img.loading='lazy'; preview.append(img);
+      if(category==='halloween') preview.dataset.soon=''; else {preview.dataset.lock='';card.onclick=()=>{if(!window.Premium.active())window.Premium.open();};}
+      card.append(preview,el('h3','',name)); stickerList.append(card);
+    });
   });
 }
 if ($('finish')) $('finish').addEventListener('click', () => { $('savePhoto').style.display = 'block'; });
@@ -1349,7 +1378,7 @@ const DOCS = {
     s('Como gerenciar', 'Saia da conta ou apague os dados do site nas configurações do navegador. Sem o armazenamento necessário, o login não se mantém.')],
   assinaturas: ['Assinaturas e Recursos Premium',
     s('O que é grátis', 'A cabine e os temas Tradicionais, para todas as contas.'),
-    s('O que é Premium', 'Temas de Natal e Ano Novo e os adesivos, para uso pessoal nas suas cartelas, sem revenda ou redistribuição.'),
+    s('O que é Premium', 'Temas, fundos, adesivos e outros recursos exclusivos disponibilizados na Loja de Temas, para uso pessoal nas suas cartelas, sem revenda ou redistribuição.'),
     s('Cobrança', 'Assinatura mensal, com o valor exibido antes da contratação. O pagamento é processado pelo Asaas. O acesso é liberado após a confirmação.'),
     s('Cancelamento e arrependimento', 'Cancele quando quiser em Minha assinatura; o acesso continua até o fim do período pago.', `Você pode desistir em até 7 dias da contratação e receber o valor de volta, pedindo pelo e-mail ${contact}.`),
     s('Menores', 'Somente maiores de 18 anos podem assinar.')]
@@ -1487,16 +1516,22 @@ document.querySelectorAll('[data-plan]').forEach(b => b.onclick = () => Premium.
 $('planClose').onclick = () => $('planDialog').close();
 $('planDialog').querySelector('a').onclick = () => $('planDialog').close();
 $('planRefresh').onclick = () => Premium.open();
+function onlyDigits(value){return String(value||'').replace(/\D/g,'');}
+function validCPF(value){const d=onlyDigits(value);if(d.length!==11||/^([0-9])\1+$/.test(d))return false;let sum=0;for(let i=0;i<9;i++)sum+=Number(d[i])*(10-i);let r=(sum*10)%11;if(r===10)r=0;if(r!==Number(d[9]))return false;sum=0;for(let i=0;i<10;i++)sum+=Number(d[i])*(11-i);r=(sum*10)%11;if(r===10)r=0;return r===Number(d[10]);}
+function validCNPJ(value){const d=onlyDigits(value);if(d.length!==14||/^([0-9])\1+$/.test(d))return false;const calc=(base,weights)=>{let sum=0;for(let i=0;i<weights.length;i++)sum+=Number(base[i])*weights[i];const r=sum%11;return r<2?0:11-r;};const a=[5,4,3,2,9,8,7,6,5,4,3,2],b=[6,5,4,3,2,9,8,7,6,5,4,3,2];return calc(d,a)===Number(d[12])&&calc(d,b)===Number(d[13]);}
+function updatePlanDocument(){const input=$('planDoc'),digits=onlyDigits(input.value),status=$('planDocStatus');let formatted=digits;if(digits.length<=11)formatted=digits.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2');else formatted=digits.slice(0,14).replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d{1,2})$/,'$1-$2');if(input.value!==formatted)input.value=formatted;const valid=digits.length===11?validCPF(digits):digits.length===14?validCNPJ(digits):false;status.textContent=valid?'Documento válido. Você já pode continuar.':digits.length===0?'Informe seu CPF ou CNPJ para continuar.':'Digite um CPF ou CNPJ válido.';status.style.color=valid?'#2f7d55':'#a5540a';return valid;}
+$('planDoc').addEventListener('input',updatePlanDocument);
 $('planForm').onsubmit = async e => {
   e.preventDefault();
   const recovering = ['pending', 'overdue'].includes(Premium.status);
+  if (!recovering && !updatePlanDocument()) { $('planDoc').focus(); return; }
   const tab = window.open('', '_blank'); // abre a aba durante o clique para evitar bloqueio do navegador
   $('planSubmit').disabled = true;
   $('planStatus').textContent = recovering ? 'Localizando sua cobrança...' : 'Gerando a cobrança...';
   try {
     const request = recovering
       ? { action: 'recover' }
-      : { action: 'subscribe', cpfCnpj: $('planDoc').value };
+      : { action: 'subscribe', cpfCnpj: onlyDigits($('planDoc').value) };
     const { url } = await Premium.call(request);
     if (!url) throw new Error('O Asaas não retornou o endereço da cobrança.');
     if (tab) tab.location = url; else location.href = url;
