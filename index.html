@@ -316,6 +316,24 @@ body:has(#photosScreen:not([hidden])) main,body:has(#accountScreen:not([hidden])
 .accountPanel form{gap:6px!important;margin:0}.accountPanel input{min-height:38px;padding:6px 10px;font-size:16px}.accountPanel label{gap:2px;font-size:.82rem}
 .accountPanel button{min-height:40px;padding:6px;margin:0}.accountPanel h2{margin:6px 0 0;font-size:1rem}.accountPanel p{margin:0}
 }
+
+#planDialog{width:min(460px,calc(100vw - 28px));max-height:min(88dvh,760px);overflow:auto;border:1px solid #1c21271a;border-radius:22px;padding:26px;background:#fff;color:#1c2127;box-shadow:0 24px 80px #10182040}
+#planDialog::backdrop{background:#10182099;backdrop-filter:blur(3px)}
+#planDialog h2{font:800 1.7rem/1.15 Montserrat,system-ui;color:#1c2127;margin:4px 0 8px}
+#planDialog .sign{font-size:.7rem;margin:0;letter-spacing:.14em}
+#planDialog>p{margin:8px 0}
+.premiumBenefits{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.premiumBenefits li{color:#3d4650;border:1px solid #1c212710;background:#f7f8fa;border-radius:12px;padding:10px 12px;font-size:.9rem}
+.premiumBenefits li strong{color:#1c2127}
+.premiumPrice{font:800 1.45rem Montserrat,system-ui;color:#b01e30;margin:14px 0!important}
+.premiumState{padding:10px 12px;border-radius:10px;background:#eef3f0;color:#245b3e;font-weight:600}
+#planDialog #planForm{display:grid;gap:10px;margin-top:14px}
+#planDialog #planDocBox{display:grid;gap:5px;font-size:.9rem}
+#planDialog #planDoc{width:100%;min-height:44px;padding:10px 12px;border:1px solid #1c212730;border-radius:10px;background:#fff;color:#1c2127;font:inherit}
+#planDialog .bar{gap:8px;flex-wrap:wrap}
+#planDialog .bar button{flex:1;min-width:110px;padding:8px 10px;font-size:.85rem}
+@media(max-width:600px){#planDialog{padding:20px;border-radius:18px}#planDialog h2{font-size:1.45rem}}
+
 </style>
 </head>
 <body data-step="home">
@@ -469,9 +487,26 @@ body:has(#photosScreen:not([hidden])) main,body:has(#accountScreen:not([hidden])
 <button type="button" id="grantsToggle" aria-expanded="false">Cortesias</button><div id="grantPanel" hidden><label>Filtrar por e-mail<input id="grantFilter" type="search"></label><div id="grantList"></div><div id="grantPager" class="bar" hidden><button type="button" id="grantPrev" aria-label="Anteriores">‹</button><output id="grantPageLabel"></output><button type="button" id="grantNext" aria-label="Próximas">›</button></div></div></div></section>
 </main>
 <footer id="siteFooter"><a href="#privacidade">Política de Privacidade</a><a href="#termos">Termos de Uso</a><a href="#cookies">Política de Cookies</a><a href="#assinaturas">Assinaturas e Recursos Premium</a></footer>
-<dialog id="planDialog" aria-label="Assinatura Premium"><h2>Sua Cabine Premium</h2><p>Libera temas e adesivos exclusivos.</p><p id="planPrice">R$ 5,99 por mês</p><p id="planBadge" hidden></p><p id="planNote" class="small"></p>
-<form id="planForm"><label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" required></label><p class="small">Enviado ao Asaas para emitir a cobrança; não fica salvo na Sua Cabine. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p><button type="submit" class="primary" id="planSubmit">Assinar</button></form>
-<p id="planStatus" role="status"></p><div class="bar"><button type="button" id="planRefresh">Já paguei</button><button type="button" id="planCancel" hidden>Cancelar assinatura</button><button type="button" id="planClose">Fechar</button></div></dialog>
+<dialog id="planDialog" aria-labelledby="planTitle">
+  <p class="sign">SUA CABINE</p>
+  <h2 id="planTitle">Sua Cabine Premium</h2>
+  <p>Deixe cada cartela com a sua cara.</p>
+  <ul class="premiumBenefits">
+    <li><strong>Temas exclusivos</strong> para diferentes ocasiões e estilos.</li>
+    <li><strong>Adesivos especiais</strong> para personalizar suas fotos.</li>
+    <li><strong>Novas combinações</strong> para criar lembranças diferentes.</li>
+  </ul>
+  <p id="planPrice" class="premiumPrice">R$ 5,99 por mês</p>
+  <p id="planBadge" class="premiumState" hidden></p>
+  <p id="planNote" class="small"></p>
+  <form id="planForm">
+    <label id="planDocBox">CPF ou CNPJ do pagador<input id="planDoc" inputmode="numeric" autocomplete="off" required></label>
+    <p class="small">O CPF/CNPJ é enviado ao Asaas para emitir a cobrança e não fica salvo na Sua Cabine. Ao assinar, você aceita as <a href="#assinaturas">condições</a>.</p>
+    <button type="submit" class="primary" id="planSubmit">Assinar</button>
+  </form>
+  <p id="planStatus" role="status" aria-live="polite"></p>
+  <div class="bar"><button type="button" id="planRefresh">Já paguei</button><button type="button" id="planCancel" hidden>Cancelar assinatura</button><button type="button" id="planClose">Fechar</button></div>
+</dialog>
 <dialog id="retentionDialog" aria-labelledby="retentionTitle"><h2 id="retentionTitle">Suas fotos têm prazo de armazenamento!</h2><p>Suas fotos ficam disponíveis na SUA CABINE por até 7 dias após serem salvas.</p><p>Para guardar suas lembranças, baixe as imagens e salve-as na galeria do seu celular ou computador.</p><p>Após esse período, elas serão excluídas automaticamente dos nossos servidores.</p><form method="dialog"><button value="ok" class="primary">Entendi</button></form></dialog>
 <dialog id="viewer" aria-label="Visualizar cartela"><div class="viewerBar"><button type="button" data-zoom="-1" aria-label="Diminuir zoom">−</button><output id="zoomValue">100%</output><button type="button" data-zoom="1" aria-label="Aumentar zoom">+</button><button type="button" data-zoom="0">Ajustar</button><a id="viewerDownload">Baixar</a><button type="button" id="viewerClose">Fechar</button></div><div id="viewerStage"><img id="viewerImg" alt="" draggable="false"></div></dialog>
 <div id="navShade"></div><aside id="sideNav" aria-label="Menu principal"><p class="sign">SUA CABINE</p><button id="closeMenu" type="button" aria-label="Fechar menu">×</button><nav><button type="button" data-nav="home">FOTOGRAFAR</button><button type="button" data-nav="photos">MINHAS FOTOS</button><button type="button" data-nav="store">LOJA DE TEMAS</button><button type="button" data-nav="account">MINHA CONTA</button></nav></aside>
@@ -1376,19 +1411,24 @@ const Premium = window.Premium = {
   until: null, status: null,
   grant: null,
   // Sempre a partir do que o Supabase respondeu; estorno bloqueia mesmo com data futura
-  paid() { return this.status !== 'refunded' && !!this.until && new Date(this.until) > new Date(); },
+  paid() { return ['active', 'canceled', 'overdue'].includes(this.status) && !!this.until && new Date(this.until) > new Date(); },
   gift() { return !!this.grant?.active && (!this.grant.expires_at || new Date(this.grant.expires_at) > new Date()); },
   active() { return this.paid() || this.gift(); },
   admin: false,
   paint() { document.body.classList.toggle('premium', this.active()); document.body.classList.toggle('admin', this.admin); },
   async refresh() {
-    const [sub, gift] = await Promise.all([
-      supabase.from('subscriptions').select('status,paid_until').maybeSingle(),
-      Promise.resolve(supabase.rpc('my_premium_grant')).catch(() => ({})) // ainda sem a função: sem cortesia
+    const [sub, gift, adm] = await Promise.all([
+      supabase.rpc('my_production_subscription'),
+      supabase.rpc('my_premium_grant'),
+      supabase.rpc('is_admin')
     ]);
-    this.until = sub.data?.paid_until || null; this.status = sub.data?.status || null;
+    if (sub.error) throw sub.error;
+    if (gift.error) throw gift.error;
+    if (adm.error) throw adm.error;
+    const production = sub.data || {};
+    this.until = production.paid_until || null;
+    this.status = production.status || null;
     this.grant = gift.data || null;
-    const adm = await Promise.resolve(supabase.rpc('is_admin')).catch(() => ({}));
     this.admin = adm.data === true;
     this.paint();
   },
@@ -1403,7 +1443,7 @@ const Premium = window.Premium = {
     return fileCache[path];
   },
   async call(body) {
-    const { data, error } = await supabase.functions.invoke('asaas-checkout', { body });
+    const { data, error } = await supabase.functions.invoke('asaas-checkout-prod', { body });
     if (error || !data) throw new Error('Não foi possível falar com o sistema de pagamento.');
     if (data.error) throw new Error(data.error);
     return data;
@@ -1449,14 +1489,25 @@ $('planDialog').querySelector('a').onclick = () => $('planDialog').close();
 $('planRefresh').onclick = () => Premium.open();
 $('planForm').onsubmit = async e => {
   e.preventDefault();
-  const tab = window.open('', '_blank'); // aberto já no clique para não ser bloqueado
-  $('planSubmit').disabled = true; $('planStatus').textContent = 'Gerando a cobrança...';
+  const recovering = ['pending', 'overdue'].includes(Premium.status);
+  const tab = window.open('', '_blank'); // abre a aba durante o clique para evitar bloqueio do navegador
+  $('planSubmit').disabled = true;
+  $('planStatus').textContent = recovering ? 'Localizando sua cobrança...' : 'Gerando a cobrança...';
   try {
-    const { url } = await Premium.call({ action: 'subscribe', cpfCnpj: $('planDoc').value });
+    const request = recovering
+      ? { action: 'recover' }
+      : { action: 'subscribe', cpfCnpj: $('planDoc').value };
+    const { url } = await Premium.call(request);
+    if (!url) throw new Error('O Asaas não retornou o endereço da cobrança.');
     if (tab) tab.location = url; else location.href = url;
-    $('planDoc').value = ''; $('planStatus').textContent = 'Pague na aba do Asaas e depois toque em "Já paguei".';
-  } catch (err) { tab?.close(); $('planStatus').textContent = err.message; }
-  $('planSubmit').disabled = false;
+    if (!recovering) $('planDoc').value = '';
+    $('planStatus').textContent = 'Conclua o pagamento na página do Asaas e depois toque em “Já paguei”.';
+  } catch (err) {
+    tab?.close();
+    $('planStatus').textContent = err.message;
+  } finally {
+    $('planSubmit').disabled = false;
+  }
 };
 $('planCancel').onclick = async () => {
   if (!confirm('Cancelar a assinatura? O acesso continua até o fim do período pago.')) return;
